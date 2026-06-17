@@ -8,6 +8,24 @@
 :root{--blue:#185FA5;--blue-light:#E6F1FB;--blue-dark:#0C447C;--navy:#1a2744;--bg:#F0F4FA;--surface:#fff;--border:#dde3f0;--text:#1a1a2e;--muted:#6b7280;--green:#1a6b3c;--green-light:#e8f5ee;--amber:#BA7517;--red:#A32D2D;--rs:6px;--r:10px}
 *{box-sizing:border-box;margin:0;padding:0}
 body{font-family:'Segoe UI',system-ui,sans-serif;background:var(--bg);color:var(--text);font-size:14px;min-height:100vh}
+
+/* PIN OVERLAY */
+.pin-overlay{position:fixed;top:0;left:0;right:0;bottom:0;background:var(--navy);display:flex;align-items:center;justify-content:center;z-index:9999}
+.pin-box{background:var(--surface);border-radius:var(--r);padding:2.5rem 2rem;width:320px;text-align:center;box-shadow:0 20px 60px rgba(0,0,0,.3)}
+.pin-logo{background:var(--blue);border-radius:8px;width:44px;height:44px;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:700;color:#fff;margin:0 auto 1rem}
+.pin-title{font-size:16px;font-weight:700;color:var(--navy);margin-bottom:4px}
+.pin-sub{font-size:12px;color:var(--muted);margin-bottom:1.5rem}
+.pin-dots{display:flex;justify-content:center;gap:10px;margin-bottom:1.5rem}
+.pin-dot{width:14px;height:14px;border-radius:50%;background:var(--border);transition:background .15s}
+.pin-dot.filled{background:var(--blue)}
+.pin-dot.error{background:var(--red)}
+.pin-error-msg{font-size:12px;color:var(--red);height:16px;margin-top:4px}
+.pin-overlay.hidden{display:none}
+
+/* APP */
+.app-wrap{display:none}
+.app-wrap.visible{display:block}
+
 .nav{background:var(--navy);padding:0 1.5rem;display:flex;align-items:center;height:52px;gap:12px}
 .nav-logo-box{background:rgba(255,255,255,.18);border-radius:6px;width:32px;height:32px;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;color:#fff;flex-shrink:0}
 .nav-title{color:#fff;font-size:14px;font-weight:600}
@@ -58,7 +76,6 @@ tbody tr:hover{background:#f8faff}
 .pl-pcs{font-size:20px;font-weight:700;color:var(--navy);line-height:1}
 .pl-rev{font-size:12px;color:var(--muted);margin-top:3px}
 .empty-state{color:var(--muted);font-size:13px;padding:1.5rem;text-align:center}
-/* DETAIL VIEW */
 .detail-view{display:none}
 .detail-view.active{display:block}
 .main-view.hidden{display:none}
@@ -83,12 +100,31 @@ tbody tr:hover{background:#f8faff}
 </style>
 </head>
 <body>
+
+<!-- PIN OVERLAY -->
+<div class="pin-overlay" id="pin-overlay">
+  <div class="pin-box">
+    <div class="pin-logo">DP</div>
+    <div class="pin-title">Heat Press Dashboard</div>
+    <div class="pin-sub">Type your PIN using your keyboard</div>
+    <div class="pin-dots">
+      <div class="pin-dot" id="pd0"></div>
+      <div class="pin-dot" id="pd1"></div>
+      <div class="pin-dot" id="pd2"></div>
+      <div class="pin-dot" id="pd3"></div>
+      <div class="pin-dot" id="pd4"></div>
+    </div><div class="pin-error-msg" id="pin-error"></div>
+  </div>
+</div>
+
+<!-- APP -->
+<div class="app-wrap" id="app-wrap">
+
 <nav class="nav">
   <div class="nav-logo-box">DP</div>
   <div class="nav-title">Heat Press Department Dashboard</div>
 </nav>
 
-<!-- MAIN VIEW -->
 <div class="main main-view" id="main-view">
   <div class="period-row" id="main-period">
     <div class="ptab" onclick="setPeriod('today',this)">Today</div>
@@ -98,19 +134,16 @@ tbody tr:hover{background:#f8faff}
     <div class="ptab" onclick="setPeriod('thisMonth',this)">This Month</div>
     <div class="ptab" onclick="setPeriod('lastMonth',this)">Last Month</div>
   </div>
-
   <div class="kpi-row">
     <div class="kpi-dark"><div class="kpi-label">Total jobs</div><div class="kpi-val" id="k-jobs">—</div><div class="kpi-sub" id="k-jobs-sub"></div></div>
     <div class="kpi-dark"><div class="kpi-label">Total pieces</div><div class="kpi-val" id="k-pcs">—</div><div class="kpi-sub" id="k-pcs-sub"></div></div>
     <div class="kpi-dark"><div class="kpi-label">Total revenue</div><div class="kpi-val" id="k-rev">—</div><div class="kpi-sub" id="k-rev-sub"></div></div>
     <div class="kpi-light"><div class="kpi-label">Avg pcs / hr</div><div class="kpi-val" id="k-phr">—</div><div class="kpi-sub">net production time</div></div>
   </div>
-
   <div class="card">
     <div class="sec-head"><div class="sec-dot"></div><div class="sec-title">Operator breakdown</div></div>
     <div id="op-table-wrap"><div class="loading-row"><div class="spinner"></div>Loading…</div></div>
   </div>
-
   <div class="two-col">
     <div class="card" style="margin-bottom:0">
       <div class="sec-head"><div class="sec-dot"></div><div class="sec-title">Machine utilization</div></div>
@@ -123,7 +156,6 @@ tbody tr:hover{background:#f8faff}
   </div>
 </div>
 
-<!-- DETAIL VIEW -->
 <div class="main detail-view" id="detail-view">
   <div class="back-link" onclick="showMain()">← Back to Department</div>
   <div class="detail-name" id="d-name"></div>
@@ -131,7 +163,7 @@ tbody tr:hover{background:#f8faff}
   <div class="period-row" id="detail-period">
     <div class="ptab" onclick="setDetailPeriod('today',this)">Today</div>
     <div class="ptab" onclick="setDetailPeriod('yesterday',this)">Yesterday</div>
-    <div class="ptab on" onclick="setDetailPeriod('thisWeek',this)">This Week</div>
+    <div class="ptab" onclick="setDetailPeriod('thisWeek',this)">This Week</div>
     <div class="ptab" onclick="setDetailPeriod('lastWeek',this)">Last Week</div>
     <div class="ptab on" onclick="setDetailPeriod('thisMonth',this)">This Month</div>
     <div class="ptab" onclick="setDetailPeriod('lastMonth',this)">Last Month</div>
@@ -148,21 +180,60 @@ tbody tr:hover{background:#f8faff}
   </div>
 </div>
 
-<script>
-var SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbyE7ZuDHls46-t1vKhjsgR2xNIYm3x6rT1MX9cnag6xuZhG8wqpHd1BOuq159niaGhw/exec';
-var currentPeriod = 'thisWeek';
-var currentDetailPeriod = 'thisMonth';
-var currentDetailOp = '';
-var allRows = [];
+</div><!-- end app-wrap -->
 
-function setPeriod(p, el){
+<script>
+var SCRIPT_URL='https://script.google.com/macros/s/AKfycbyE7ZuDHls46-t1vKhjsgR2xNIYm3x6rT1MX9cnag6xuZhG8wqpHd1BOuq159niaGhw/exec';
+var CORRECT_PIN='16918';
+var pinEntry='';
+
+
+// Keyboard input for PIN
+document.addEventListener('keydown', function(e){
+  if(document.getElementById('pin-overlay').classList.contains('hidden')) return;
+  if(e.key >= '0' && e.key <= '9') pinPress(e.key);
+  else if(e.key === 'Backspace') pinBack();
+  else if(e.key === 'Escape') pinClear();
+});
+
+function pinPress(d){
+  if(pinEntry.length>=5)return;
+  pinEntry+=d;
+  updateDots(false);
+  if(pinEntry.length===5)setTimeout(checkPin,120);
+}
+function pinBack(){pinEntry=pinEntry.slice(0,-1);updateDots(false);}
+function pinClear(){pinEntry='';updateDots(false);document.getElementById('pin-error').textContent='';}
+function updateDots(isError){
+  for(var i=0;i<5;i++){
+    var dot=document.getElementById('pd'+i);
+    dot.classList.toggle('filled',i<pinEntry.length);
+    dot.classList.toggle('error',isError);
+  }
+}
+function checkPin(){
+  if(pinEntry===CORRECT_PIN){
+    document.getElementById('pin-overlay').classList.add('hidden');
+    document.getElementById('app-wrap').classList.add('visible');
+    loadMain();
+  } else {
+    updateDots(true);
+    document.getElementById('pin-error').textContent='Incorrect PIN — try again';
+    setTimeout(function(){pinEntry='';updateDots(false);document.getElementById('pin-error').textContent='';},1200);
+  }
+}
+
+var currentPeriod='thisWeek';
+var currentDetailPeriod='thisMonth';
+var currentDetailOp='';
+
+function setPeriod(p,el){
   currentPeriod=p;
   document.querySelectorAll('#main-period .ptab').forEach(function(t){t.classList.remove('on')});
   el.classList.add('on');
   loadMain();
 }
-
-function setDetailPeriod(p, el){
+function setDetailPeriod(p,el){
   currentDetailPeriod=p;
   document.querySelectorAll('#detail-period .ptab').forEach(function(t){t.classList.remove('on')});
   el.classList.add('on');
@@ -172,21 +243,18 @@ function setDetailPeriod(p, el){
 function loadMain(){
   fetch(SCRIPT_URL+'?action=getLogs&period='+currentPeriod)
     .then(function(r){return r.json()})
-    .then(function(d){
-      allRows=d.rows||[];
-      renderMain(allRows);
-    }).catch(function(){renderMainEmpty();});
+    .then(function(d){renderMain(d.rows||[])})
+    .catch(function(){renderMainEmpty()});
 }
 
 function renderMain(rows){
-  // KPIs
   var uniqueJobs={};
   rows.forEach(function(r){uniqueJobs[r.jobNum+'|'+r.operator+'|'+r.startTime]=r;});
   var jobList=Object.values(uniqueJobs);
   var totPcs=rows.reduce(function(s,r){return s+Number(r.qty)},0);
   var totRev=rows.reduce(function(s,r){return s+Number(r.assetRevenue)},0);
   var totNetMins=jobList.reduce(function(s,r){return s+Number(r.netMins)},0);
-  var phr=totNetMins>0?((totPcs/(totNetMins/60)).toFixed(1)):'—';
+  var phr=totNetMins>0?(totPcs/(totNetMins/60)).toFixed(1):'—';
   document.getElementById('k-jobs').textContent=jobList.length;
   document.getElementById('k-jobs-sub').textContent=currentPeriod.replace(/([A-Z])/g,' $1').toLowerCase();
   document.getElementById('k-pcs').textContent=totPcs.toLocaleString();
@@ -195,7 +263,6 @@ function renderMain(rows){
   document.getElementById('k-rev-sub').textContent=totPcs>0?'$'+(totRev/totPcs).toFixed(2)+' avg/pc':'';
   document.getElementById('k-phr').textContent=phr;
 
-  // Operator table
   var opMap={};
   rows.forEach(function(r){
     if(!opMap[r.operator])opMap[r.operator]={jobs:new Set(),pcs:0,rev:0,netMins:0,machines:new Set()};
@@ -205,46 +272,42 @@ function renderMain(rows){
     opMap[r.operator].netMins+=Number(r.netMins);
     opMap[r.operator].machines.add(r.machine);
   });
-  if(Object.keys(opMap).length===0){document.getElementById('op-table-wrap').innerHTML='<div class="empty-state">No data for this period.</div>';return;}
-  var tbl='<table><thead><tr><th>Operator</th><th>Jobs</th><th>Pieces</th><th>Revenue</th><th>Pcs / hr</th><th>Machine</th></tr></thead><tbody>';
-  Object.entries(opMap).forEach(function(e){
-    var n=e[0],d=e[1];
-    var phr2=d.netMins>0?(d.pcs/(d.netMins/60)).toFixed(1):'—';
-    tbl+='<tr><td><span class="op-link" onclick="showDetail(\''+n+'\')">'+n+'</span></td><td>'+d.jobs.size+'</td><td>'+d.pcs+'</td><td class="rev-green">$'+d.rev.toFixed(2)+'</td><td>'+phr2+'</td><td class="muted-val">'+(Array.from(d.machines).join(', '))+'</td></tr>';
-  });
-  tbl+='</tbody></table>';
-  document.getElementById('op-table-wrap').innerHTML=tbl;
+  if(Object.keys(opMap).length===0){document.getElementById('op-table-wrap').innerHTML='<div class="empty-state">No data for this period.</div>';}
+  else{
+    var tbl='<table><thead><tr><th>Operator</th><th>Jobs</th><th>Pieces</th><th>Revenue</th><th>Pcs / hr</th><th>Machine</th></tr></thead><tbody>';
+    Object.entries(opMap).forEach(function(e){
+      var n=e[0],d=e[1];
+      var phr2=d.netMins>0?(d.pcs/(d.netMins/60)).toFixed(1):'—';
+      tbl+='<tr><td><span class="op-link" onclick="showDetail(\''+n+'\')">'+n+'</span></td><td>'+d.jobs.size+'</td><td>'+d.pcs+'</td><td class="rev-green">$'+d.rev.toFixed(2)+'</td><td>'+phr2+'</td><td class="muted-val">'+Array.from(d.machines).join(', ')+'</td></tr>';
+    });
+    tbl+='</tbody></table>';
+    document.getElementById('op-table-wrap').innerHTML=tbl;
+  }
 
-  // Machine utilization
   var macMap={};
-  rows.forEach(function(r){
-    if(!macMap[r.machine])macMap[r.machine]=0;
-    macMap[r.machine]++;
-  });
+  rows.forEach(function(r){if(!macMap[r.machine])macMap[r.machine]=0;macMap[r.machine]++;});
   var maxMac=Math.max.apply(null,Object.values(macMap).concat([1]));
-  if(Object.keys(macMap).length===0){document.getElementById('mac-wrap').innerHTML='<div class="empty-state">No data.</div>';return;}
-  var macHtml=Object.entries(macMap).sort(function(a,b){return b[1]-a[1]}).map(function(e){
-    var pct=Math.round(e[1]/maxMac*100);
-    return'<div class="mac-row"><div class="mac-name">'+e[0].split('(')[0].trim()+'</div><div class="bar-wrap"><div class="bar-fill" style="width:'+pct+'%"></div></div><div class="mac-jobs">'+e[1]+' jobs</div></div>';
-  }).join('');
-  document.getElementById('mac-wrap').innerHTML=macHtml;
+  if(Object.keys(macMap).length===0){document.getElementById('mac-wrap').innerHTML='<div class="empty-state">No data.</div>';}
+  else{
+    var macHtml=Object.entries(macMap).sort(function(a,b){return b[1]-a[1]}).map(function(e){
+      return'<div class="mac-row"><div class="mac-name">'+e[0].split('(')[0].trim()+'</div><div class="bar-wrap"><div class="bar-fill" style="width:'+Math.round(e[1]/maxMac*100)+'%"></div></div><div class="mac-jobs">'+e[1]+' jobs</div></div>';
+    }).join('');
+    document.getElementById('mac-wrap').innerHTML=macHtml;
+  }
 
-  // Placement breakdown
   var plMap={};
-  rows.forEach(function(r){
-    if(!plMap[r.placement])plMap[r.placement]={pcs:0,rev:0};
-    plMap[r.placement].pcs+=Number(r.qty);
-    plMap[r.placement].rev+=Number(r.assetRevenue);
-  });
-  if(Object.keys(plMap).length===0){document.getElementById('pl-wrap').innerHTML='<div class="empty-state">No data.</div>';return;}
-  var plTotPcs=Object.values(plMap).reduce(function(s,v){return s+v.pcs},0);
-  var plTotRev=Object.values(plMap).reduce(function(s,v){return s+v.rev},0);
-  var plHtml='<div class="pl-summary"><div class="pl-sum-card"><div class="pl-sum-label">Total pieces</div><div class="pl-sum-val">'+plTotPcs.toLocaleString()+'</div></div><div class="pl-sum-card"><div class="pl-sum-label">Total revenue</div><div class="pl-sum-val">$'+plTotRev.toFixed(2)+'</div></div></div><div class="pl-grid">';
-  Object.entries(plMap).sort(function(a,b){return b[1].pcs-a[1].pcs}).forEach(function(e){
-    plHtml+='<div class="pl-card"><div class="pl-tag">'+e[0]+'</div><div class="pl-pcs">'+e[1].pcs.toLocaleString()+'</div><div class="pl-rev">$'+e[1].rev.toFixed(2)+'</div></div>';
-  });
-  plHtml+='</div>';
-  document.getElementById('pl-wrap').innerHTML=plHtml;
+  rows.forEach(function(r){if(!plMap[r.placement])plMap[r.placement]={pcs:0,rev:0};plMap[r.placement].pcs+=Number(r.qty);plMap[r.placement].rev+=Number(r.assetRevenue);});
+  if(Object.keys(plMap).length===0){document.getElementById('pl-wrap').innerHTML='<div class="empty-state">No data.</div>';}
+  else{
+    var plTotPcs=Object.values(plMap).reduce(function(s,v){return s+v.pcs},0);
+    var plTotRev=Object.values(plMap).reduce(function(s,v){return s+v.rev},0);
+    var plHtml='<div class="pl-summary"><div class="pl-sum-card"><div class="pl-sum-label">Total pieces</div><div class="pl-sum-val">'+plTotPcs.toLocaleString()+'</div></div><div class="pl-sum-card"><div class="pl-sum-label">Total revenue</div><div class="pl-sum-val">$'+plTotRev.toFixed(2)+'</div></div></div><div class="pl-grid">';
+    Object.entries(plMap).sort(function(a,b){return b[1].pcs-a[1].pcs}).forEach(function(e){
+      plHtml+='<div class="pl-card"><div class="pl-tag">'+e[0]+'</div><div class="pl-pcs">'+e[1].pcs.toLocaleString()+'</div><div class="pl-rev">$'+e[1].rev.toFixed(2)+'</div></div>';
+    });
+    plHtml+='</div>';
+    document.getElementById('pl-wrap').innerHTML=plHtml;
+  }
 }
 
 function renderMainEmpty(){
@@ -262,7 +325,6 @@ function showDetail(op){
   document.getElementById('main-view').classList.add('hidden');
   document.getElementById('detail-view').classList.add('active');
   document.getElementById('d-name').textContent=op;
-  // reset detail period to thisMonth
   document.querySelectorAll('#detail-period .ptab').forEach(function(t,i){t.classList.toggle('on',i===4)});
   currentDetailPeriod='thisMonth';
   renderDetail(op);
@@ -270,6 +332,7 @@ function showDetail(op){
 }
 
 function renderDetail(op){
+  document.getElementById('d-log-wrap').innerHTML='<div class="loading-row"><div class="spinner"></div>Loading…</div>';
   fetch(SCRIPT_URL+'?action=getLogs&period='+currentDetailPeriod+'&operator='+encodeURIComponent(op))
     .then(function(r){return r.json()})
     .then(function(d){
@@ -311,8 +374,6 @@ function showMain(){
 }
 
 function fmtM(m){var h=Math.floor(m/60),mn=m%60;return h>0?h+'h '+mn+'m':mn+'m';}
-
-loadMain();
 </script>
 </body>
 </html>
