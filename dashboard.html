@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>DecoPress — Heat Press Dashboard</title>
+<style>
+:root{--blue:#185FA5;--blue-light:#E6F1FB;--blue-dark:#0C447C;--navy:#1a2744;--bg:#F0F4FA;--surface:#fff;--border:#dde3f0;--text:#1a1a2e;--muted:#6b7280;--green:#1a6b3c;--green-light:#e8f5ee;--amber:#BA7517;--red:#A32D2D;--rs:6px;--r:10px}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Segoe UI',system-ui,sans-serif;background:var(--bg);color:var(--text);font-size:14px;min-height:100vh}
+.nav{background:var(--navy);padding:0 1.5rem;display:flex;align-items:center;height:52px;gap:12px}
+.nav-logo-box{background:rgba(255,255,255,.18);border-radius:6px;width:32px;height:32px;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;color:#fff;flex-shrink:0}
+.nav-title{color:#fff;font-size:14px;font-weight:600}
+.main{max-width:1100px;margin:0 auto;padding:1.5rem}
+.period-row{display:flex;gap:6px;margin-bottom:1.5rem;flex-wrap:wrap}
+.ptab{padding:6px 16px;border:1px solid var(--border);border-radius:20px;font-size:13px;font-weight:500;color:var(--muted);background:var(--surface);cursor:pointer;transition:all .15s}
+.ptab:hover{border-color:var(--blue);color:var(--blue)}
+.ptab.on{background:var(--blue);border-color:var(--blue);color:#fff}
+.kpi-row{display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:12px;margin-bottom:1.5rem}
+.kpi-dark{background:var(--navy);border-radius:var(--r);padding:1.1rem 1.4rem;color:#fff}
+.kpi-light{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:1.1rem 1.4rem}
+.kpi-label{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.07em;margin-bottom:6px}
+.kpi-dark .kpi-label{color:rgba(255,255,255,.7)}
+.kpi-light .kpi-label{color:var(--muted)}
+.kpi-val{font-size:28px;font-weight:700;line-height:1}
+.kpi-dark .kpi-val{color:#fff}
+.kpi-light .kpi-val{color:var(--navy)}
+.kpi-sub{font-size:11px;margin-top:5px}
+.kpi-dark .kpi-sub{color:rgba(255,255,255,.6)}
+.kpi-light .kpi-sub{color:var(--muted)}
+.sec-head{display:flex;align-items:center;gap:8px;margin-bottom:1rem}
+.sec-dot{width:8px;height:8px;border-radius:50%;background:var(--blue);flex-shrink:0}
+.sec-title{font-size:11px;font-weight:700;color:var(--text);text-transform:uppercase;letter-spacing:.08em}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:1.2rem 1.5rem;margin-bottom:1.25rem}
+table{width:100%;border-collapse:collapse}
+th{font-size:10px;font-weight:700;color:var(--muted);text-align:left;padding:6px 10px;border-bottom:1px solid var(--border);text-transform:uppercase;letter-spacing:.06em}
+td{padding:10px 10px;border-bottom:1px solid var(--bg);font-size:13px;vertical-align:middle}
+tbody tr:last-child td{border-bottom:none}
+tbody tr:hover{background:#f8faff}
+.op-link{color:var(--blue);font-weight:600;cursor:pointer}
+.op-link:hover{text-decoration:underline}
+.rev-green{color:var(--green);font-weight:600}
+.muted-val{color:var(--muted)}
+.two-col{display:grid;grid-template-columns:1.1fr 1fr;gap:1.25rem;margin-bottom:1.25rem}
+.mac-row{display:flex;align-items:center;gap:12px;padding:7px 0;border-bottom:1px solid var(--bg);font-size:12px}
+.mac-row:last-child{border-bottom:none}
+.mac-name{width:155px;flex-shrink:0;font-weight:500}
+.bar-wrap{flex:1;background:var(--bg);border-radius:4px;height:7px}
+.bar-fill{height:7px;border-radius:4px;background:var(--blue);transition:width .4s}
+.mac-jobs{width:55px;text-align:right;color:var(--muted);font-size:11px;flex-shrink:0}
+.pl-summary{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:1rem}
+.pl-sum-card{background:var(--bg);border-radius:var(--rs);padding:.75rem 1rem}
+.pl-sum-label{font-size:10px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;margin-bottom:4px}
+.pl-sum-val{font-size:20px;font-weight:700;color:var(--navy)}
+.pl-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.pl-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--rs);padding:.75rem .9rem}
+.pl-tag{font-size:10px;font-weight:700;color:var(--blue);text-transform:uppercase;letter-spacing:.05em;margin-bottom:4px}
+.pl-pcs{font-size:20px;font-weight:700;color:var(--navy);line-height:1}
+.pl-rev{font-size:12px;color:var(--muted);margin-top:3px}
+.empty-state{color:var(--muted);font-size:13px;padding:1.5rem;text-align:center}
+/* DETAIL VIEW */
+.detail-view{display:none}
+.detail-view.active{display:block}
+.main-view.hidden{display:none}
+.back-link{display:inline-flex;align-items:center;gap:6px;font-size:13px;color:var(--blue);cursor:pointer;margin-bottom:1rem;font-weight:500}
+.back-link:hover{text-decoration:underline}
+.detail-name{font-size:24px;font-weight:700;margin-bottom:2px}
+.detail-sub{font-size:13px;color:var(--muted);margin-bottom:1.1rem}
+.job-row{padding:10px 0;border-bottom:1px solid var(--bg)}
+.job-row:last-child{border-bottom:none}
+.job-top{display:grid;grid-template-columns:70px 1fr auto;gap:10px;align-items:start}
+.job-num{font-size:13px;font-weight:700;color:var(--blue)}
+.job-name{font-size:13px;font-weight:600}
+.job-meta{font-size:11px;color:var(--muted);margin-top:2px}
+.job-notes{font-size:11px;color:var(--muted);font-style:italic;margin-top:3px}
+.job-right{text-align:right;min-width:90px}
+.job-date{font-size:11px;color:var(--muted)}
+.job-rev{font-size:14px;font-weight:700;color:var(--green);margin-top:2px}
+.job-pcs{font-size:11px;color:var(--muted)}
+.spinner{display:inline-block;width:16px;height:16px;border:2px solid var(--border);border-top-color:var(--blue);border-radius:50%;animation:spin .6s linear infinite;margin-right:8px}
+@keyframes spin{to{transform:rotate(360deg)}}
+.loading-row{display:flex;align-items:center;padding:1rem;color:var(--muted);font-size:13px}
+</style>
+</head>
+<body>
+<nav class="nav">
+  <div class="nav-logo-box">DP</div>
+  <div class="nav-title">Heat Press Department Dashboard</div>
+</nav>
+
+<!-- MAIN VIEW -->
+<div class="main main-view" id="main-view">
+  <div class="period-row" id="main-period">
+    <div class="ptab" onclick="setPeriod('today',this)">Today</div>
+    <div class="ptab" onclick="setPeriod('yesterday',this)">Yesterday</div>
+    <div class="ptab on" onclick="setPeriod('thisWeek',this)">This Week</div>
+    <div class="ptab" onclick="setPeriod('lastWeek',this)">Last Week</div>
+    <div class="ptab" onclick="setPeriod('thisMonth',this)">This Month</div>
+    <div class="ptab" onclick="setPeriod('lastMonth',this)">Last Month</div>
+  </div>
+
+  <div class="kpi-row">
+    <div class="kpi-dark"><div class="kpi-label">Total jobs</div><div class="kpi-val" id="k-jobs">—</div><div class="kpi-sub" id="k-jobs-sub"></div></div>
+    <div class="kpi-dark"><div class="kpi-label">Total pieces</div><div class="kpi-val" id="k-pcs">—</div><div class="kpi-sub" id="k-pcs-sub"></div></div>
+    <div class="kpi-dark"><div class="kpi-label">Total revenue</div><div class="kpi-val" id="k-rev">—</div><div class="kpi-sub" id="k-rev-sub"></div></div>
+    <div class="kpi-light"><div class="kpi-label">Avg pcs / hr</div><div class="kpi-val" id="k-phr">—</div><div class="kpi-sub">net production time</div></div>
+  </div>
+
+  <div class="card">
+    <div class="sec-head"><div class="sec-dot"></div><div class="sec-title">Operator breakdown</div></div>
+    <div id="op-table-wrap"><div class="loading-row"><div class="spinner"></div>Loading…</div></div>
+  </div>
+
+  <div class="two-col">
+    <div class="card" style="margin-bottom:0">
+      <div class="sec-head"><div class="sec-dot"></div><div class="sec-title">Machine utilization</div></div>
+      <div id="mac-wrap"><div class="loading-row"><div class="spinner"></div>Loading…</div></div>
+    </div>
+    <div class="card" style="margin-bottom:0">
+      <div class="sec-head"><div class="sec-dot"></div><div class="sec-title">Placement breakdown</div></div>
+      <div id="pl-wrap"><div class="loading-row"><div class="spinner"></div>Loading…</div></div>
+    </div>
+  </div>
+</div>
+
+<!-- DETAIL VIEW -->
+<div class="main detail-view" id="detail-view">
+  <div class="back-link" onclick="showMain()">← Back to Department</div>
+  <div class="detail-name" id="d-name"></div>
+  <div class="detail-sub" id="d-sub"></div>
+  <div class="period-row" id="detail-period">
+    <div class="ptab" onclick="setDetailPeriod('today',this)">Today</div>
+    <div class="ptab" onclick="setDetailPeriod('yesterday',this)">Yesterday</div>
+    <div class="ptab on" onclick="setDetailPeriod('thisWeek',this)">This Week</div>
+    <div class="ptab" onclick="setDetailPeriod('lastWeek',this)">Last Week</div>
+    <div class="ptab on" onclick="setDetailPeriod('thisMonth',this)">This Month</div>
+    <div class="ptab" onclick="setDetailPeriod('lastMonth',this)">Last Month</div>
+  </div>
+  <div class="kpi-row">
+    <div class="kpi-dark"><div class="kpi-label">Jobs</div><div class="kpi-val" id="d-jobs">—</div></div>
+    <div class="kpi-dark"><div class="kpi-label">Pieces</div><div class="kpi-val" id="d-pcs">—</div></div>
+    <div class="kpi-dark"><div class="kpi-label">Revenue</div><div class="kpi-val" id="d-rev">—</div></div>
+    <div class="kpi-light"><div class="kpi-label">Pcs / hr</div><div class="kpi-val" id="d-phr">—</div><div class="kpi-sub">net production time</div></div>
+  </div>
+  <div class="card">
+    <div class="sec-head"><div class="sec-dot"></div><div class="sec-title" id="d-log-title">Job log</div></div>
+    <div id="d-log-wrap"><div class="loading-row"><div class="spinner"></div>Loading…</div></div>
+  </div>
+</div>
+
+<script>
+var SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbyE7ZuDHls46-t1vKhjsgR2xNIYm3x6rT1MX9cnag6xuZhG8wqpHd1BOuq159niaGhw/exec';
+var currentPeriod = 'thisWeek';
+var currentDetailPeriod = 'thisMonth';
+var currentDetailOp = '';
+var allRows = [];
+
+function setPeriod(p, el){
+  currentPeriod=p;
+  document.querySelectorAll('#main-period .ptab').forEach(function(t){t.classList.remove('on')});
+  el.classList.add('on');
+  loadMain();
+}
+
+function setDetailPeriod(p, el){
+  currentDetailPeriod=p;
+  document.querySelectorAll('#detail-period .ptab').forEach(function(t){t.classList.remove('on')});
+  el.classList.add('on');
+  renderDetail(currentDetailOp);
+}
+
+function loadMain(){
+  fetch(SCRIPT_URL+'?action=getLogs&period='+currentPeriod)
+    .then(function(r){return r.json()})
+    .then(function(d){
+      allRows=d.rows||[];
+      renderMain(allRows);
+    }).catch(function(){renderMainEmpty();});
+}
+
+function renderMain(rows){
+  // KPIs
+  var uniqueJobs={};
+  rows.forEach(function(r){uniqueJobs[r.jobNum+'|'+r.operator+'|'+r.startTime]=r;});
+  var jobList=Object.values(uniqueJobs);
+  var totPcs=rows.reduce(function(s,r){return s+Number(r.qty)},0);
+  var totRev=rows.reduce(function(s,r){return s+Number(r.assetRevenue)},0);
+  var totNetMins=jobList.reduce(function(s,r){return s+Number(r.netMins)},0);
+  var phr=totNetMins>0?((totPcs/(totNetMins/60)).toFixed(1)):'—';
+  document.getElementById('k-jobs').textContent=jobList.length;
+  document.getElementById('k-jobs-sub').textContent=currentPeriod.replace(/([A-Z])/g,' $1').toLowerCase();
+  document.getElementById('k-pcs').textContent=totPcs.toLocaleString();
+  document.getElementById('k-pcs-sub').textContent=jobList.length>0?(totPcs/jobList.length).toFixed(1)+' avg/job':'';
+  document.getElementById('k-rev').textContent='$'+totRev.toFixed(2);
+  document.getElementById('k-rev-sub').textContent=totPcs>0?'$'+(totRev/totPcs).toFixed(2)+' avg/pc':'';
+  document.getElementById('k-phr').textContent=phr;
+
+  // Operator table
+  var opMap={};
+  rows.forEach(function(r){
+    if(!opMap[r.operator])opMap[r.operator]={jobs:new Set(),pcs:0,rev:0,netMins:0,machines:new Set()};
+    opMap[r.operator].jobs.add(r.jobNum+'|'+r.startTime);
+    opMap[r.operator].pcs+=Number(r.qty);
+    opMap[r.operator].rev+=Number(r.assetRevenue);
+    opMap[r.operator].netMins+=Number(r.netMins);
+    opMap[r.operator].machines.add(r.machine);
+  });
+  if(Object.keys(opMap).length===0){document.getElementById('op-table-wrap').innerHTML='<div class="empty-state">No data for this period.</div>';return;}
+  var tbl='<table><thead><tr><th>Operator</th><th>Jobs</th><th>Pieces</th><th>Revenue</th><th>Pcs / hr</th><th>Machine</th></tr></thead><tbody>';
+  Object.entries(opMap).forEach(function(e){
+    var n=e[0],d=e[1];
+    var phr2=d.netMins>0?(d.pcs/(d.netMins/60)).toFixed(1):'—';
+    tbl+='<tr><td><span class="op-link" onclick="showDetail(\''+n+'\')">'+n+'</span></td><td>'+d.jobs.size+'</td><td>'+d.pcs+'</td><td class="rev-green">$'+d.rev.toFixed(2)+'</td><td>'+phr2+'</td><td class="muted-val">'+(Array.from(d.machines).join(', '))+'</td></tr>';
+  });
+  tbl+='</tbody></table>';
+  document.getElementById('op-table-wrap').innerHTML=tbl;
+
+  // Machine utilization
+  var macMap={};
+  rows.forEach(function(r){
+    if(!macMap[r.machine])macMap[r.machine]=0;
+    macMap[r.machine]++;
+  });
+  var maxMac=Math.max.apply(null,Object.values(macMap).concat([1]));
+  if(Object.keys(macMap).length===0){document.getElementById('mac-wrap').innerHTML='<div class="empty-state">No data.</div>';return;}
+  var macHtml=Object.entries(macMap).sort(function(a,b){return b[1]-a[1]}).map(function(e){
+    var pct=Math.round(e[1]/maxMac*100);
+    return'<div class="mac-row"><div class="mac-name">'+e[0].split('(')[0].trim()+'</div><div class="bar-wrap"><div class="bar-fill" style="width:'+pct+'%"></div></div><div class="mac-jobs">'+e[1]+' jobs</div></div>';
+  }).join('');
+  document.getElementById('mac-wrap').innerHTML=macHtml;
+
+  // Placement breakdown
+  var plMap={};
+  rows.forEach(function(r){
+    if(!plMap[r.placement])plMap[r.placement]={pcs:0,rev:0};
+    plMap[r.placement].pcs+=Number(r.qty);
+    plMap[r.placement].rev+=Number(r.assetRevenue);
+  });
+  if(Object.keys(plMap).length===0){document.getElementById('pl-wrap').innerHTML='<div class="empty-state">No data.</div>';return;}
+  var plTotPcs=Object.values(plMap).reduce(function(s,v){return s+v.pcs},0);
+  var plTotRev=Object.values(plMap).reduce(function(s,v){return s+v.rev},0);
+  var plHtml='<div class="pl-summary"><div class="pl-sum-card"><div class="pl-sum-label">Total pieces</div><div class="pl-sum-val">'+plTotPcs.toLocaleString()+'</div></div><div class="pl-sum-card"><div class="pl-sum-label">Total revenue</div><div class="pl-sum-val">$'+plTotRev.toFixed(2)+'</div></div></div><div class="pl-grid">';
+  Object.entries(plMap).sort(function(a,b){return b[1].pcs-a[1].pcs}).forEach(function(e){
+    plHtml+='<div class="pl-card"><div class="pl-tag">'+e[0]+'</div><div class="pl-pcs">'+e[1].pcs.toLocaleString()+'</div><div class="pl-rev">$'+e[1].rev.toFixed(2)+'</div></div>';
+  });
+  plHtml+='</div>';
+  document.getElementById('pl-wrap').innerHTML=plHtml;
+}
+
+function renderMainEmpty(){
+  document.getElementById('k-jobs').textContent='0';
+  document.getElementById('k-pcs').textContent='0';
+  document.getElementById('k-rev').textContent='$0.00';
+  document.getElementById('k-phr').textContent='—';
+  document.getElementById('op-table-wrap').innerHTML='<div class="empty-state">No data for this period.</div>';
+  document.getElementById('mac-wrap').innerHTML='<div class="empty-state">No data.</div>';
+  document.getElementById('pl-wrap').innerHTML='<div class="empty-state">No data.</div>';
+}
+
+function showDetail(op){
+  currentDetailOp=op;
+  document.getElementById('main-view').classList.add('hidden');
+  document.getElementById('detail-view').classList.add('active');
+  document.getElementById('d-name').textContent=op;
+  // reset detail period to thisMonth
+  document.querySelectorAll('#detail-period .ptab').forEach(function(t,i){t.classList.toggle('on',i===4)});
+  currentDetailPeriod='thisMonth';
+  renderDetail(op);
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+function renderDetail(op){
+  fetch(SCRIPT_URL+'?action=getLogs&period='+currentDetailPeriod+'&operator='+encodeURIComponent(op))
+    .then(function(r){return r.json()})
+    .then(function(d){
+      var rows=d.rows||[];
+      var uniqueJobs={};
+      rows.forEach(function(r){
+        var k=r.jobNum+'|'+r.startTime;
+        if(!uniqueJobs[k])uniqueJobs[k]={jobNum:r.jobNum,jobName:r.jobName,machine:r.machine,startTime:r.startTime,endTime:r.endTime,netMins:Number(r.netMins),breakMins:Number(r.breakMins),date:r.date,notes:r.notes,assets:[],totPcs:0,totRev:0};
+        uniqueJobs[k].assets.push({placement:r.placement,sizes:r.sizes,qty:Number(r.qty),rev:Number(r.assetRevenue)});
+        uniqueJobs[k].totPcs+=Number(r.qty);
+        uniqueJobs[k].totRev+=Number(r.assetRevenue);
+      });
+      var jobList=Object.values(uniqueJobs).sort(function(a,b){return new Date(b.date)-new Date(a.date)});
+      var totPcs=rows.reduce(function(s,r){return s+Number(r.qty)},0);
+      var totRev=rows.reduce(function(s,r){return s+Number(r.assetRevenue)},0);
+      var totNetMins=jobList.reduce(function(s,j){return s+j.netMins},0);
+      var phr=totNetMins>0?((totPcs/(totNetMins/60)).toFixed(1)):'—';
+      document.getElementById('d-sub').textContent=currentDetailPeriod.replace(/([A-Z])/g,' $1')+' · '+jobList.length+' jobs';
+      document.getElementById('d-jobs').textContent=jobList.length;
+      document.getElementById('d-pcs').textContent=totPcs.toLocaleString();
+      document.getElementById('d-rev').textContent='$'+totRev.toFixed(2);
+      document.getElementById('d-phr').textContent=phr;
+      document.getElementById('d-log-title').textContent='Job log — '+currentDetailPeriod.replace(/([A-Z])/g,' $1').toLowerCase();
+      if(jobList.length===0){document.getElementById('d-log-wrap').innerHTML='<div class="empty-state">No jobs for this period.</div>';return;}
+      var logHtml=jobList.map(function(j){
+        var assetMeta=j.assets.map(function(a){return a.placement+' · '+a.sizes+' · '+a.qty+' pcs'}).join(' | ');
+        var breakStr=j.breakMins>0?' · -'+j.breakMins+'m breaks':'';
+        var dateStr=j.date?new Date(j.date).toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'}):'';
+        return'<div class="job-row"><div class="job-top"><div class="job-num">'+j.jobNum+'</div><div><div class="job-name">'+j.jobName+'</div><div class="job-meta">'+j.machine+' · '+j.startTime+' → '+j.endTime+' · '+fmtM(j.netMins)+' net'+breakStr+'</div><div class="job-meta">'+assetMeta+'</div>'+(j.notes?'<div class="job-notes">'+j.notes+'</div>':'')+'</div><div class="job-right"><div class="job-date">'+dateStr+'</div><div class="job-rev">$'+j.totRev.toFixed(2)+'</div><div class="job-pcs">'+j.totPcs+' pcs</div></div></div></div>';
+      }).join('');
+      document.getElementById('d-log-wrap').innerHTML=logHtml;
+    }).catch(function(){document.getElementById('d-log-wrap').innerHTML='<div class="empty-state">Could not load data.</div>';});
+}
+
+function showMain(){
+  document.getElementById('main-view').classList.remove('hidden');
+  document.getElementById('detail-view').classList.remove('active');
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+function fmtM(m){var h=Math.floor(m/60),mn=m%60;return h>0?h+'h '+mn+'m':mn+'m';}
+
+loadMain();
+</script>
+</body>
+</html>
