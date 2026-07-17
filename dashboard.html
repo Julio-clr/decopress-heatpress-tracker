@@ -1,379 +1,549 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8"/>
-<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-<title>DecoPress — Heat Press Dashboard</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Heat Press Department Dashboard</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
-:root{--blue:#185FA5;--blue-light:#E6F1FB;--blue-dark:#0C447C;--navy:#1a2744;--bg:#F0F4FA;--surface:#fff;--border:#dde3f0;--text:#1a1a2e;--muted:#6b7280;--green:#1a6b3c;--green-light:#e8f5ee;--amber:#BA7517;--red:#A32D2D;--rs:6px;--r:10px}
+:root{--navy:#1a2e4a;--blue:#1e4d8c;--accent:#2563eb;--accent2:#1d4ed8;--bg:#eef1f5;--card:#fff;--border:#dde3ec;--text:#0f172a;--muted:#64748b;--light:#f8fafc;--green:#16a34a;--red:#dc2626;--amber:#d97706}
 *{box-sizing:border-box;margin:0;padding:0}
-body{font-family:'Segoe UI',system-ui,sans-serif;background:var(--bg);color:var(--text);font-size:14px;min-height:100vh}
-
-/* PIN OVERLAY */
-.pin-overlay{position:fixed;top:0;left:0;right:0;bottom:0;background:var(--navy);display:flex;align-items:center;justify-content:center;z-index:9999}
-.pin-box{background:var(--surface);border-radius:var(--r);padding:2.5rem 2rem;width:320px;text-align:center;box-shadow:0 20px 60px rgba(0,0,0,.3)}
-.pin-logo{background:var(--blue);border-radius:8px;width:44px;height:44px;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:700;color:#fff;margin:0 auto 1rem}
-.pin-title{font-size:16px;font-weight:700;color:var(--navy);margin-bottom:4px}
-.pin-sub{font-size:12px;color:var(--muted);margin-bottom:1.5rem}
-.pin-dots{display:flex;justify-content:center;gap:10px;margin-bottom:1.5rem}
-.pin-dot{width:14px;height:14px;border-radius:50%;background:var(--border);transition:background .15s}
-.pin-dot.filled{background:var(--blue)}
-.pin-dot.error{background:var(--red)}
-.pin-error-msg{font-size:12px;color:var(--red);height:16px;margin-top:4px}
-.pin-overlay.hidden{display:none}
-
-/* APP */
-.app-wrap{display:none}
-.app-wrap.visible{display:block}
-
-.nav{background:var(--navy);padding:0 1.5rem;display:flex;align-items:center;height:52px;gap:12px}
-.nav-logo-box{background:rgba(255,255,255,.18);border-radius:6px;width:32px;height:32px;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;color:#fff;flex-shrink:0}
-.nav-title{color:#fff;font-size:14px;font-weight:600}
-.main{max-width:1100px;margin:0 auto;padding:1.5rem}
-.period-row{display:flex;gap:6px;margin-bottom:1.5rem;flex-wrap:wrap}
-.ptab{padding:6px 16px;border:1px solid var(--border);border-radius:20px;font-size:13px;font-weight:500;color:var(--muted);background:var(--surface);cursor:pointer;transition:all .15s}
-.ptab:hover{border-color:var(--blue);color:var(--blue)}
-.ptab.on{background:var(--blue);border-color:var(--blue);color:#fff}
-.kpi-row{display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:12px;margin-bottom:1.5rem}
-.kpi-dark{background:var(--navy);border-radius:var(--r);padding:1.1rem 1.4rem;color:#fff}
-.kpi-light{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:1.1rem 1.4rem}
-.kpi-label{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.07em;margin-bottom:6px}
-.kpi-dark .kpi-label{color:rgba(255,255,255,.7)}
-.kpi-light .kpi-label{color:var(--muted)}
-.kpi-val{font-size:28px;font-weight:700;line-height:1}
-.kpi-dark .kpi-val{color:#fff}
-.kpi-light .kpi-val{color:var(--navy)}
-.kpi-sub{font-size:11px;margin-top:5px}
-.kpi-dark .kpi-sub{color:rgba(255,255,255,.6)}
-.kpi-light .kpi-sub{color:var(--muted)}
-.sec-head{display:flex;align-items:center;gap:8px;margin-bottom:1rem}
-.sec-dot{width:8px;height:8px;border-radius:50%;background:var(--blue);flex-shrink:0}
-.sec-title{font-size:11px;font-weight:700;color:var(--text);text-transform:uppercase;letter-spacing:.08em}
-.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:1.2rem 1.5rem;margin-bottom:1.25rem}
-table{width:100%;border-collapse:collapse}
-th{font-size:10px;font-weight:700;color:var(--muted);text-align:left;padding:6px 10px;border-bottom:1px solid var(--border);text-transform:uppercase;letter-spacing:.06em}
-td{padding:10px 10px;border-bottom:1px solid var(--bg);font-size:13px;vertical-align:middle}
-tbody tr:last-child td{border-bottom:none}
-tbody tr:hover{background:#f8faff}
-.op-link{color:var(--blue);font-weight:600;cursor:pointer}
-.op-link:hover{text-decoration:underline}
-.rev-green{color:var(--green);font-weight:600}
-.muted-val{color:var(--muted)}
-.two-col{display:grid;grid-template-columns:1.1fr 1fr;gap:1.25rem;margin-bottom:1.25rem}
-.mac-row{display:flex;align-items:center;gap:12px;padding:7px 0;border-bottom:1px solid var(--bg);font-size:12px}
-.mac-row:last-child{border-bottom:none}
-.mac-name{width:155px;flex-shrink:0;font-weight:500}
-.bar-wrap{flex:1;background:var(--bg);border-radius:4px;height:7px}
-.bar-fill{height:7px;border-radius:4px;background:var(--blue);transition:width .4s}
-.mac-jobs{width:55px;text-align:right;color:var(--muted);font-size:11px;flex-shrink:0}
-.pl-summary{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:1rem}
-.pl-sum-card{background:var(--bg);border-radius:var(--rs);padding:.75rem 1rem}
-.pl-sum-label{font-size:10px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;margin-bottom:4px}
-.pl-sum-val{font-size:20px;font-weight:700;color:var(--navy)}
-.pl-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
-.pl-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--rs);padding:.75rem .9rem}
-.pl-tag{font-size:10px;font-weight:700;color:var(--blue);text-transform:uppercase;letter-spacing:.05em;margin-bottom:4px}
+body{font-family:'Inter',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;font-size:14px}
+#pinGate{position:fixed;inset:0;background:var(--navy);display:flex;align-items:center;justify-content:center;z-index:1000}
+.pin-box{background:#fff;border-radius:10px;padding:32px 36px;width:320px;text-align:center;box-shadow:0 20px 60px rgba(0,0,0,.4)}
+.pin-dp{width:36px;height:36px;background:var(--accent);border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;color:#fff;margin:0 auto 12px}
+.pin-box h2{font-size:16px;font-weight:700;margin-bottom:4px}
+.pin-box p{font-size:12px;color:var(--muted);margin-bottom:18px}
+.pin-input{width:100%;padding:10px;border:1.5px solid var(--border);border-radius:6px;font-size:20px;text-align:center;letter-spacing:8px;outline:none;margin-bottom:10px;font-family:'Inter',sans-serif}
+.pin-input:focus{border-color:var(--accent)}
+.pin-btn{width:100%;background:var(--accent);color:#fff;border:none;border-radius:6px;padding:10px;font-size:14px;font-weight:600;cursor:pointer;font-family:'Inter',sans-serif}
+.pin-btn:hover{background:var(--accent2)}
+.pin-err{color:var(--red);font-size:12px;margin-top:8px;min-height:18px}
+.header{background:var(--navy);padding:0 24px;height:44px;display:flex;align-items:center;justify-content:space-between;box-shadow:0 2px 8px rgba(0,0,0,.25);position:sticky;top:0;z-index:50}
+.header-left{display:flex;align-items:center;gap:10px}
+.dp-badge{width:28px;height:28px;background:var(--accent);border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;color:#fff}
+.header-title{font-size:14px;font-weight:600;color:#fff}
+.header-right{display:flex;align-items:center;gap:14px}
+.header-date{font-size:12px;color:rgba(255,255,255,.6);font-weight:500}
+.refresh-btn{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.15);color:rgba(255,255,255,.8);border-radius:5px;padding:4px 10px;font-size:12px;font-weight:500;cursor:pointer;font-family:'Inter',sans-serif}
+.refresh-btn:hover{background:rgba(255,255,255,.15)}
+.period-wrap{padding:14px 20px 0;display:flex;align-items:center;flex-wrap:wrap;gap:8px}
+.period-bar{display:flex;gap:3px;background:#fff;border:1px solid var(--border);border-radius:6px;padding:3px}
+.per-btn{padding:5px 12px;border:none;border-radius:4px;font-size:12px;font-weight:500;cursor:pointer;color:var(--muted);background:none;font-family:'Inter',sans-serif;transition:all .12s;white-space:nowrap}
+.per-btn.active{background:var(--accent);color:#fff;font-weight:600}
+.per-btn:hover:not(.active){background:var(--light);color:var(--text)}
+.main{max-width:1060px;margin:0 auto;padding:16px 20px 60px}
+.cards-row{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:16px}
+.card{background:var(--card);border-radius:8px;border:1px solid var(--border);box-shadow:0 1px 3px rgba(0,0,0,.06);padding:14px 16px}
+.card.dark{background:var(--navy);border-color:var(--navy)}
+.c-label{font-size:10px;font-weight:600;text-transform:uppercase;letter-spacing:.8px;color:var(--muted);margin-bottom:6px}
+.card.dark .c-label{color:rgba(255,255,255,.5)}
+.c-val{font-size:24px;font-weight:700;color:var(--accent);line-height:1}
+.card.dark .c-val{color:#fff}
+.c-sub{font-size:11px;color:var(--muted);margin-top:3px}
+.card.dark .c-sub{color:rgba(255,255,255,.45)}
+.section{background:var(--card);border-radius:8px;border:1px solid var(--border);box-shadow:0 1px 3px rgba(0,0,0,.06);margin-bottom:14px;overflow:hidden}
+.sec-head{padding:12px 16px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--border)}
+.sec-title-row{display:flex;align-items:center;gap:8px}
+.sec-dot{width:8px;height:8px;border-radius:50%;background:var(--accent);flex-shrink:0}
+.sec-title{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:1px;color:var(--text)}
+.op-table{width:100%;border-collapse:collapse;font-size:13px}
+.op-table th{font-size:10px;font-weight:600;text-transform:uppercase;letter-spacing:.7px;color:var(--muted);padding:9px 14px;text-align:left;background:var(--light);border-bottom:1px solid var(--border)}
+.op-table td{padding:10px 14px;border-bottom:1px solid var(--border)}
+.op-table tr:last-child td{border-bottom:none}
+.op-table tr:hover td{background:#f8fafc;cursor:pointer}
+.op-link{color:var(--accent);font-weight:600;text-decoration:underline;text-underline-offset:2px;cursor:pointer}
+.op-link:hover{color:var(--accent2)}
+.rev-strong{font-weight:700;color:var(--green)}
+/* operator blocks with inline timeline */
+.op-block{border-bottom:1px solid var(--border)}
+.op-block:last-child{border-bottom:none}
+.op-row-main{display:grid;grid-template-columns:1.6fr 1fr 1fr 1.2fr 1fr 1.4fr;gap:10px;padding:12px 16px;align-items:center;cursor:pointer}
+.op-row-main:hover{background:#f8fafc}
+.op-col-name{font-size:14px}
+.op-col{text-align:right}
+.op-col-lbl{font-size:9px;font-weight:600;text-transform:uppercase;letter-spacing:.6px;color:var(--muted);margin-bottom:2px}
+.op-col-val{font-size:14px;font-weight:600}
+.op-mac{font-size:12px;font-weight:400;color:var(--muted)}
+.op-inline-tl{padding:0 16px 14px}
+/* dept log */
+.dept-day{margin-bottom:4px}
+.dept-day-hdr{display:flex;align-items:center;justify-content:space-between;padding:9px 16px;background:var(--light);border-top:1px solid var(--border);border-bottom:1px solid var(--border);flex-wrap:wrap;gap:6px}
+.dept-day-title{font-size:12px;font-weight:700;color:var(--text)}
+.dept-day-stats{display:flex;gap:12px;font-size:11px;color:var(--muted);align-items:center}
+.dept-day-stats b{color:var(--text);font-weight:700}
+.dept-day-stats .rev{color:var(--green);font-weight:700}
+.dept-conflict{background:#fee2e2;color:var(--red);font-size:10px;font-weight:700;padding:2px 8px;border-radius:10px}
+.dept-log-table{width:100%;border-collapse:collapse;font-size:13px}
+.dept-log-table th{font-size:9px;font-weight:600;text-transform:uppercase;letter-spacing:.6px;color:var(--muted);padding:6px 16px;text-align:left;border-bottom:1px solid var(--border)}
+.dept-log-table th.num{text-align:right}
+.dept-log-table td{padding:9px 16px;border-bottom:1px solid var(--border);vertical-align:top}
+.dept-log-table td.num{text-align:right}
+.dept-log-table tr:last-child td{border-bottom:none}
+.dlog-jobnum{color:var(--accent);font-weight:700;font-size:12px}
+.dlog-op{font-weight:600;font-size:12px}
+.dlog-desc{font-weight:600;font-size:13px}
+.dlog-meta{font-size:11px;color:var(--muted);margin-top:2px}
+.dlog-notes{font-size:11px;color:var(--muted);font-style:italic;margin-top:3px}
+.dlog-conflict-tag{background:#fee2e2;color:var(--red);font-size:9px;font-weight:700;padding:1px 6px;border-radius:8px;margin-left:6px}
+.two-col{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:14px}
+.machine-row{display:flex;align-items:center;gap:10px;padding:6px 16px}
+.machine-name{font-size:12px;font-weight:500;width:130px;flex-shrink:0}
+.bar-track{flex:1;height:7px;background:var(--border);border-radius:4px;overflow:hidden}
+.bar-fill{height:100%;background:var(--accent);border-radius:4px;transition:width .4s}
+.bar-count{font-size:11px;color:var(--muted);width:55px;text-align:right;flex-shrink:0}
+.pl-summary{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:14px 16px 10px}
+.pl-sum-card{background:var(--light);border-radius:7px;padding:10px 12px}
+.pl-sum-label{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.6px;color:var(--muted);margin-bottom:4px}
+.pl-sum-val{font-size:20px;font-weight:700;color:var(--accent)}
+.pl-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;padding:0 16px 16px}
+.pl-card{background:#fff;border:1px solid var(--border);border-radius:7px;padding:10px 12px}
+.pl-tag{font-size:10px;font-weight:700;color:var(--accent);text-transform:uppercase;letter-spacing:.5px;margin-bottom:4px}
 .pl-pcs{font-size:20px;font-weight:700;color:var(--navy);line-height:1}
 .pl-rev{font-size:12px;color:var(--muted);margin-top:3px}
-.empty-state{color:var(--muted);font-size:13px;padding:1.5rem;text-align:center}
-.detail-view{display:none}
-.detail-view.active{display:block}
-.main-view.hidden{display:none}
-.back-link{display:inline-flex;align-items:center;gap:6px;font-size:13px;color:var(--blue);cursor:pointer;margin-bottom:1rem;font-weight:500}
-.back-link:hover{text-decoration:underline}
-.detail-name{font-size:24px;font-weight:700;margin-bottom:2px}
-.detail-sub{font-size:13px;color:var(--muted);margin-bottom:1.1rem}
-.job-row{padding:10px 0;border-bottom:1px solid var(--bg)}
+.empty{color:var(--muted);font-size:13px;padding:18px;text-align:center}
+#opDetail{display:none}
+.back-btn{background:none;border:none;color:var(--accent);font-size:13px;font-weight:600;cursor:pointer;padding:0;display:flex;align-items:center;gap:5px;margin-bottom:14px;font-family:'Inter',sans-serif}
+.back-btn:hover{color:var(--accent2)}
+.op-name-lg{font-size:20px;font-weight:700;margin-bottom:2px}
+.op-sub-lg{font-size:12px;color:var(--muted);margin-bottom:14px}
+.detail-period{display:flex;gap:3px;background:#fff;border:1px solid var(--border);border-radius:6px;padding:3px;width:fit-content;margin-bottom:14px}
+.day-group{margin-bottom:16px}
+.day-header{font-size:12px;font-weight:700;color:var(--text);padding:8px 0;border-bottom:2px solid var(--border);margin-bottom:8px}
+.job-row{padding:10px 0;border-bottom:1px solid var(--border)}
 .job-row:last-child{border-bottom:none}
 .job-top{display:grid;grid-template-columns:70px 1fr auto;gap:10px;align-items:start}
-.job-num{font-size:13px;font-weight:700;color:var(--blue)}
-.job-name{font-size:13px;font-weight:600}
-.job-meta{font-size:11px;color:var(--muted);margin-top:2px}
-.job-notes{font-size:11px;color:var(--muted);font-style:italic;margin-top:3px}
-.job-right{text-align:right;min-width:90px}
-.job-date{font-size:11px;color:var(--muted)}
-.job-rev{font-size:14px;font-weight:700;color:var(--green);margin-top:2px}
-.job-pcs{font-size:11px;color:var(--muted)}
-.spinner{display:inline-block;width:16px;height:16px;border:2px solid var(--border);border-top-color:var(--blue);border-radius:50%;animation:spin .6s linear infinite;margin-right:8px}
+.job-num2{font-size:13px;font-weight:700;color:var(--accent)}
+.job-name2{font-size:13px;font-weight:600}
+.job-meta2{font-size:11px;color:var(--muted);margin-top:2px}
+.job-notes2{font-size:11px;color:var(--muted);font-style:italic;margin-top:3px}
+.job-right2{text-align:right;min-width:90px}
+.job-date2{font-size:11px;color:var(--muted)}
+.job-rev2{font-size:14px;font-weight:700;color:var(--green);margin-top:2px}
+.job-pcs2{font-size:11px;color:var(--muted)}
+/* timeline in dashboard */
+.tl-seg-wrap{position:relative;height:100%}
+.tl-tooltip{display:none;position:absolute;bottom:calc(100% + 6px);left:50%;transform:translateX(-50%);background:#0f172a;color:#fff;font-size:11px;font-weight:500;line-height:1.5;padding:6px 10px;border-radius:6px;white-space:nowrap;z-index:30;box-shadow:0 4px 12px rgba(0,0,0,.3);text-align:center;pointer-events:none}
+.tl-tooltip::after{content:'';position:absolute;top:100%;left:50%;transform:translateX(-50%);border:5px solid transparent;border-top-color:#0f172a}
+.tl-seg-wrap:hover .tl-tooltip,.tl-break-ov:hover .tl-tooltip{display:block}
+.tl-break-ov{position:absolute;top:0;height:24px;border-radius:3px;display:flex;align-items:center;justify-content:center;box-shadow:0 1px 3px rgba(0,0,0,.3);z-index:5;cursor:default}
+.tl-break-ov span{font-size:9px;font-weight:800;color:#fff}
+.spinner{display:inline-block;width:16px;height:16px;border:2px solid var(--border);border-top-color:var(--accent);border-radius:50%;animation:spin .6s linear infinite;margin-right:8px}
 @keyframes spin{to{transform:rotate(360deg)}}
-.loading-row{display:flex;align-items:center;padding:1rem;color:var(--muted);font-size:13px}
+.loading-row{display:flex;align-items:center;padding:16px;color:var(--muted);font-size:13px}
 </style>
 </head>
 <body>
 
-<!-- PIN OVERLAY -->
-<div class="pin-overlay" id="pin-overlay">
+<div id="pinGate">
   <div class="pin-box">
-    <div class="pin-logo">DP</div>
-    <div class="pin-title">Heat Press Dashboard</div>
-    <div class="pin-sub">Type your PIN using your keyboard</div>
-    <div class="pin-dots">
-      <div class="pin-dot" id="pd0"></div>
-      <div class="pin-dot" id="pd1"></div>
-      <div class="pin-dot" id="pd2"></div>
-      <div class="pin-dot" id="pd3"></div>
-      <div class="pin-dot" id="pd4"></div>
-    </div><div class="pin-error-msg" id="pin-error"></div>
+    <div class="pin-dp">DP</div>
+    <h2>Heat Press Dashboard</h2>
+    <p>Enter your PIN to continue</p>
+    <input type="password" class="pin-input" id="pinInput" maxlength="5" inputmode="numeric" onkeypress="if(event.key==='Enter')checkPin()">
+    <button class="pin-btn" onclick="checkPin()">Unlock</button>
+    <div class="pin-err" id="pinErr"></div>
   </div>
 </div>
 
-<!-- APP -->
-<div class="app-wrap" id="app-wrap">
+<div class="header">
+  <div class="header-left"><div class="dp-badge">DP</div><div class="header-title">Heat Press Department Dashboard</div></div>
+  <div class="header-right">
+    <button class="refresh-btn" onclick="loadData()">↻ Refresh</button>
+    <div class="header-date" id="hDate">—</div>
+  </div>
+</div>
 
-<nav class="nav">
-  <div class="nav-logo-box">DP</div>
-  <div class="nav-title">Heat Press Department Dashboard</div>
-</nav>
+<div class="period-wrap">
+  <div class="period-bar" id="mainPeriod">
+    <button class="per-btn" onclick="setPeriod('today',this)">Today</button>
+    <button class="per-btn" onclick="setPeriod('yesterday',this)">Yesterday</button>
+    <button class="per-btn active" onclick="setPeriod('thisWeek',this)">This Week</button>
+    <button class="per-btn" onclick="setPeriod('lastWeek',this)">Last Week</button>
+    <button class="per-btn" onclick="setPeriod('thisMonth',this)">This Month</button>
+    <button class="per-btn" onclick="setPeriod('lastMonth',this)">Last Month</button>
+  </div>
+</div>
 
-<div class="main main-view" id="main-view">
-  <div class="period-row" id="main-period">
-    <div class="ptab" onclick="setPeriod('today',this)">Today</div>
-    <div class="ptab" onclick="setPeriod('yesterday',this)">Yesterday</div>
-    <div class="ptab on" onclick="setPeriod('thisWeek',this)">This Week</div>
-    <div class="ptab" onclick="setPeriod('lastWeek',this)">Last Week</div>
-    <div class="ptab" onclick="setPeriod('thisMonth',this)">This Month</div>
-    <div class="ptab" onclick="setPeriod('lastMonth',this)">Last Month</div>
-  </div>
-  <div class="kpi-row">
-    <div class="kpi-dark"><div class="kpi-label">Total jobs</div><div class="kpi-val" id="k-jobs">—</div><div class="kpi-sub" id="k-jobs-sub"></div></div>
-    <div class="kpi-dark"><div class="kpi-label">Total pieces</div><div class="kpi-val" id="k-pcs">—</div><div class="kpi-sub" id="k-pcs-sub"></div></div>
-    <div class="kpi-dark"><div class="kpi-label">Total revenue</div><div class="kpi-val" id="k-rev">—</div><div class="kpi-sub" id="k-rev-sub"></div></div>
-    <div class="kpi-light"><div class="kpi-label">Avg pcs / hr</div><div class="kpi-val" id="k-phr">—</div><div class="kpi-sub">net production time</div></div>
-  </div>
-  <div class="card">
-    <div class="sec-head"><div class="sec-dot"></div><div class="sec-title">Operator breakdown</div></div>
-    <div id="op-table-wrap"><div class="loading-row"><div class="spinner"></div>Loading…</div></div>
-  </div>
-  <div class="two-col">
-    <div class="card" style="margin-bottom:0">
-      <div class="sec-head"><div class="sec-dot"></div><div class="sec-title">Machine utilization</div></div>
-      <div id="mac-wrap"><div class="loading-row"><div class="spinner"></div>Loading…</div></div>
+<div class="main">
+  <!-- MAIN VIEW -->
+  <div id="mainView">
+    <div class="cards-row">
+      <div class="card dark"><div class="c-label">Total Jobs</div><div class="c-val" id="kJobs">—</div><div class="c-sub" id="kJobsSub"></div></div>
+      <div class="card dark"><div class="c-label">Total Pieces</div><div class="c-val" id="kPcs">—</div><div class="c-sub" id="kPcsSub"></div></div>
+      <div class="card dark"><div class="c-label">Total Revenue</div><div class="c-val" id="kRev">—</div><div class="c-sub" id="kRevSub"></div></div>
+      <div class="card"><div class="c-label">Avg Pcs / Hr</div><div class="c-val" id="kPhr">—</div><div class="c-sub">net production time</div></div>
     </div>
-    <div class="card" style="margin-bottom:0">
-      <div class="sec-head"><div class="sec-dot"></div><div class="sec-title">Placement breakdown</div></div>
-      <div id="pl-wrap"><div class="loading-row"><div class="spinner"></div>Loading…</div></div>
+
+    <div class="section">
+      <div class="sec-head"><div class="sec-title-row"><div class="sec-dot"></div><div class="sec-title">Operator Breakdown</div></div></div>
+      <div id="opTableWrap"><div class="loading-row"><div class="spinner"></div>Loading…</div></div>
+    </div>
+
+    <div class="two-col">
+      <div class="section" style="margin-bottom:0">
+        <div class="sec-head"><div class="sec-title-row"><div class="sec-dot"></div><div class="sec-title">Machine Utilization</div></div></div>
+        <div id="macWrap" style="padding:10px 0"><div class="loading-row"><div class="spinner"></div>Loading…</div></div>
+      </div>
+      <div class="section" style="margin-bottom:0">
+        <div class="sec-head"><div class="sec-title-row"><div class="sec-dot"></div><div class="sec-title">Placement Breakdown</div></div></div>
+        <div id="plWrap"><div class="loading-row"><div class="spinner"></div>Loading…</div></div>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="sec-head"><div class="sec-title-row"><div class="sec-dot"></div><div class="sec-title">Department Job Log</div></div></div>
+      <div id="deptLogWrap" style="padding:0 16px 8px"><div class="loading-row"><div class="spinner"></div>Loading…</div></div>
+    </div>
+  </div>
+
+  <!-- DETAIL VIEW -->
+  <div id="opDetail">
+    <button class="back-btn" onclick="showMain()">← Back to Department</button>
+    <div class="op-name-lg" id="dName"></div>
+    <div class="op-sub-lg" id="dSub"></div>
+    <div class="detail-period" id="detailPeriod">
+      <button class="per-btn" onclick="setDetailPeriod('today',this)">Today</button>
+      <button class="per-btn" onclick="setDetailPeriod('yesterday',this)">Yesterday</button>
+      <button class="per-btn" onclick="setDetailPeriod('thisWeek',this)">This Week</button>
+      <button class="per-btn" onclick="setDetailPeriod('lastWeek',this)">Last Week</button>
+      <button class="per-btn active" onclick="setDetailPeriod('thisMonth',this)">This Month</button>
+      <button class="per-btn" onclick="setDetailPeriod('lastMonth',this)">Last Month</button>
+    </div>
+    <div class="cards-row">
+      <div class="card dark"><div class="c-label">Jobs</div><div class="c-val" id="dJobs">—</div></div>
+      <div class="card dark"><div class="c-label">Pieces</div><div class="c-val" id="dPcs">—</div></div>
+      <div class="card dark"><div class="c-label">Revenue</div><div class="c-val" id="dRev">—</div></div>
+      <div class="card"><div class="c-label">Pcs / Hr</div><div class="c-val" id="dPhr">—</div><div class="c-sub">net production time</div></div>
+    </div>
+    <div class="section">
+      <div class="sec-head"><div class="sec-title-row"><div class="sec-dot"></div><div class="sec-title" id="dLogTitle">Job Log</div></div></div>
+      <div id="dLogWrap" style="padding:0 16px 8px"><div class="loading-row"><div class="spinner"></div>Loading…</div></div>
     </div>
   </div>
 </div>
-
-<div class="main detail-view" id="detail-view">
-  <div class="back-link" onclick="showMain()">← Back to Department</div>
-  <div class="detail-name" id="d-name"></div>
-  <div class="detail-sub" id="d-sub"></div>
-  <div class="period-row" id="detail-period">
-    <div class="ptab" onclick="setDetailPeriod('today',this)">Today</div>
-    <div class="ptab" onclick="setDetailPeriod('yesterday',this)">Yesterday</div>
-    <div class="ptab" onclick="setDetailPeriod('thisWeek',this)">This Week</div>
-    <div class="ptab" onclick="setDetailPeriod('lastWeek',this)">Last Week</div>
-    <div class="ptab on" onclick="setDetailPeriod('thisMonth',this)">This Month</div>
-    <div class="ptab" onclick="setDetailPeriod('lastMonth',this)">Last Month</div>
-  </div>
-  <div class="kpi-row">
-    <div class="kpi-dark"><div class="kpi-label">Jobs</div><div class="kpi-val" id="d-jobs">—</div></div>
-    <div class="kpi-dark"><div class="kpi-label">Pieces</div><div class="kpi-val" id="d-pcs">—</div></div>
-    <div class="kpi-dark"><div class="kpi-label">Revenue</div><div class="kpi-val" id="d-rev">—</div></div>
-    <div class="kpi-light"><div class="kpi-label">Pcs / hr</div><div class="kpi-val" id="d-phr">—</div><div class="kpi-sub">net production time</div></div>
-  </div>
-  <div class="card">
-    <div class="sec-head"><div class="sec-dot"></div><div class="sec-title" id="d-log-title">Job log</div></div>
-    <div id="d-log-wrap"><div class="loading-row"><div class="spinner"></div>Loading…</div></div>
-  </div>
-</div>
-
-</div><!-- end app-wrap -->
 
 <script>
 var SCRIPT_URL='https://script.google.com/macros/s/AKfycbyE7ZuDHls46-t1vKhjsgR2xNIYm3x6rT1MX9cnag6xuZhG8wqpHd1BOuq159niaGhw/exec';
 var CORRECT_PIN='16918';
-var pinEntry='';
-
-
-// Keyboard input for PIN
-document.addEventListener('keydown', function(e){
-  if(document.getElementById('pin-overlay').classList.contains('hidden')) return;
-  if(e.key >= '0' && e.key <= '9') pinPress(e.key);
-  else if(e.key === 'Backspace') pinBack();
-  else if(e.key === 'Escape') pinClear();
-});
-
-function pinPress(d){
-  if(pinEntry.length>=5)return;
-  pinEntry+=d;
-  updateDots(false);
-  if(pinEntry.length===5)setTimeout(checkPin,120);
-}
-function pinBack(){pinEntry=pinEntry.slice(0,-1);updateDots(false);}
-function pinClear(){pinEntry='';updateDots(false);document.getElementById('pin-error').textContent='';}
-function updateDots(isError){
-  for(var i=0;i<5;i++){
-    var dot=document.getElementById('pd'+i);
-    dot.classList.toggle('filled',i<pinEntry.length);
-    dot.classList.toggle('error',isError);
-  }
-}
-function checkPin(){
-  if(pinEntry===CORRECT_PIN){
-    document.getElementById('pin-overlay').classList.add('hidden');
-    document.getElementById('app-wrap').classList.add('visible');
-    loadMain();
-  } else {
-    updateDots(true);
-    document.getElementById('pin-error').textContent='Incorrect PIN — try again';
-    setTimeout(function(){pinEntry='';updateDots(false);document.getElementById('pin-error').textContent='';},1200);
-  }
-}
-
 var currentPeriod='thisWeek';
 var currentDetailPeriod='thisMonth';
 var currentDetailOp='';
+var configShiftSchedule={};
+
+document.getElementById('hDate').textContent=new Date().toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric',year:'numeric'});
+
+function checkPin(){
+  var val=document.getElementById('pinInput').value;
+  if(val===CORRECT_PIN){
+    document.getElementById('pinGate').style.display='none';
+    loadConfig();
+    loadData();
+  }else{
+    document.getElementById('pinErr').textContent='Incorrect PIN';
+    document.getElementById('pinInput').value='';
+  }
+}
+
+function loadConfig(){
+  fetch(SCRIPT_URL+'?action=getConfig').then(function(r){return r.json()}).then(function(d){
+    configShiftSchedule=d.shiftSchedule||{};
+  }).catch(function(){});
+}
 
 function setPeriod(p,el){
   currentPeriod=p;
-  document.querySelectorAll('#main-period .ptab').forEach(function(t){t.classList.remove('on')});
-  el.classList.add('on');
-  loadMain();
+  document.querySelectorAll('#mainPeriod .per-btn').forEach(function(b){b.classList.remove('active')});
+  el.classList.add('active');
+  loadData();
 }
 function setDetailPeriod(p,el){
   currentDetailPeriod=p;
-  document.querySelectorAll('#detail-period .ptab').forEach(function(t){t.classList.remove('on')});
-  el.classList.add('on');
+  document.querySelectorAll('#detailPeriod .per-btn').forEach(function(b){b.classList.remove('active')});
+  el.classList.add('active');
   renderDetail(currentDetailOp);
 }
 
-function loadMain(){
-  fetch(SCRIPT_URL+'?action=getLogs&period='+currentPeriod)
-    .then(function(r){return r.json()})
-    .then(function(d){renderMain(d.rows||[])})
-    .catch(function(){renderMainEmpty()});
+function loadData(){
+  fetch(SCRIPT_URL+'?action=getLogs&period='+currentPeriod).then(function(r){return r.json()}).then(function(d){renderMain(d.rows||[])}).catch(function(){renderEmpty()});
 }
+
+function fmtMin(m){if(!m||m<=0)return '0m';var h=Math.floor(m/60),mn=m%60;return h>0?h+'h '+mn+'m':mn+'m';}
+function fmt12(m){var h=Math.floor(m/60),mn=m%60,ap='AM';if(h>=12){ap='PM';if(h>12)h-=12;}if(h===0)h=12;return h+':'+mn.toString().padStart(2,'0')+' '+ap;}
+function parseTimeStr(str){if(!str)return null;var m=String(str).match(/^(\d+):(\d+)\s*(AM|PM)$/i);if(!m)return null;var h=parseInt(m[1]),mn=parseInt(m[2]),ap=m[3].toUpperCase();if(ap==='PM'&&h!==12)h+=12;if(ap==='AM'&&h===12)h=0;return h*60+mn;}
+
+function uniqueJobKey(r){return r.jobNum+'|'+r.operator+'|'+r.startTime;}
 
 function renderMain(rows){
-  var uniqueJobs={};
-  rows.forEach(function(r){uniqueJobs[r.jobNum+'|'+r.operator+'|'+r.startTime]=r;});
-  var jobList=Object.values(uniqueJobs);
+  var jobMap={};
+  rows.forEach(function(r){var k=uniqueJobKey(r);if(!jobMap[k])jobMap[k]={netMins:Number(r.netMins)};});
+  var jobList=Object.keys(jobMap);
   var totPcs=rows.reduce(function(s,r){return s+Number(r.qty)},0);
   var totRev=rows.reduce(function(s,r){return s+Number(r.assetRevenue)},0);
-  var totNetMins=jobList.reduce(function(s,r){return s+Number(r.netMins)},0);
-  var phr=totNetMins>0?(totPcs/(totNetMins/60)).toFixed(1):'—';
-  document.getElementById('k-jobs').textContent=jobList.length;
-  document.getElementById('k-jobs-sub').textContent=currentPeriod.replace(/([A-Z])/g,' $1').toLowerCase();
-  document.getElementById('k-pcs').textContent=totPcs.toLocaleString();
-  document.getElementById('k-pcs-sub').textContent=jobList.length>0?(totPcs/jobList.length).toFixed(1)+' avg/job':'';
-  document.getElementById('k-rev').textContent='$'+totRev.toFixed(2);
-  document.getElementById('k-rev-sub').textContent=totPcs>0?'$'+(totRev/totPcs).toFixed(2)+' avg/pc':'';
-  document.getElementById('k-phr').textContent=phr;
+  var totNet=Object.values(jobMap).reduce(function(s,j){return s+j.netMins},0);
+  var phr=totNet>0?(totPcs/(totNet/60)).toFixed(1):'—';
+  setTxt('kJobs',jobList.length);
+  setTxt('kJobsSub',currentPeriod.replace(/([A-Z])/g,' $1').toLowerCase());
+  setTxt('kPcs',totPcs.toLocaleString());
+  setTxt('kPcsSub',jobList.length>0?(totPcs/jobList.length).toFixed(1)+' avg/job':'');
+  setTxt('kRev','$'+totRev.toFixed(2));
+  setTxt('kRevSub',totPcs>0?'$'+(totRev/totPcs).toFixed(2)+' avg/pc':'');
+  setTxt('kPhr',phr);
 
+  // Operator breakdown
+  var singleDay=(currentPeriod==='today'||currentPeriod==='yesterday');
   var opMap={};
   rows.forEach(function(r){
-    if(!opMap[r.operator])opMap[r.operator]={jobs:new Set(),pcs:0,rev:0,netMins:0,machines:new Set()};
-    opMap[r.operator].jobs.add(r.jobNum+'|'+r.startTime);
+    if(!opMap[r.operator])opMap[r.operator]={jobs:{},pcs:0,rev:0,net:{},machines:{},jobObjs:{},breakLog:[]};
+    var k=uniqueJobKey(r);
+    opMap[r.operator].jobs[k]=1;
+    opMap[r.operator].net[k]=Number(r.netMins);
     opMap[r.operator].pcs+=Number(r.qty);
     opMap[r.operator].rev+=Number(r.assetRevenue);
-    opMap[r.operator].netMins+=Number(r.netMins);
-    opMap[r.operator].machines.add(r.machine);
+    opMap[r.operator].machines[r.machine]=1;
+    // collect job objects for the inline timeline
+    if(!opMap[r.operator].jobObjs[k])opMap[r.operator].jobObjs[k]={jobNum:r.jobNum,startMins:Number(r.startMins),stopMins:Number(r.stopMins)};
+    // collect breaks
+    if(r.breakLog){try{var arr=JSON.parse(r.breakLog);if(arr&&arr.length)opMap[r.operator].breakLog=opMap[r.operator].breakLog.concat(arr);}catch(e){}}
   });
-  if(Object.keys(opMap).length===0){document.getElementById('op-table-wrap').innerHTML='<div class="empty-state">No data for this period.</div>';}
+  var opKeys=Object.keys(opMap);
+  if(opKeys.length===0){document.getElementById('opTableWrap').innerHTML='<div class="empty">No data for this period.</div>';}
   else{
-    var tbl='<table><thead><tr><th>Operator</th><th>Jobs</th><th>Pieces</th><th>Revenue</th><th>Pcs / hr</th><th>Machine</th></tr></thead><tbody>';
-    Object.entries(opMap).forEach(function(e){
-      var n=e[0],d=e[1];
-      var phr2=d.netMins>0?(d.pcs/(d.netMins/60)).toFixed(1):'—';
-      tbl+='<tr><td><span class="op-link" onclick="showDetail(\''+n+'\')">'+n+'</span></td><td>'+d.jobs.size+'</td><td>'+d.pcs+'</td><td class="rev-green">$'+d.rev.toFixed(2)+'</td><td>'+phr2+'</td><td class="muted-val">'+Array.from(d.machines).join(', ')+'</td></tr>';
+    var h='';
+    opKeys.forEach(function(n){
+      var d=opMap[n];
+      var njobs=Object.keys(d.jobs).length;
+      var netTot=Object.values(d.net).reduce(function(s,v){return s+v},0);
+      var phr2=netTot>0?(d.pcs/(netTot/60)).toFixed(1):'—';
+      var macs=Object.keys(d.machines).map(function(m){return m.split('(')[0].trim()}).join(', ');
+      h+='<div class="op-block">';
+      h+='<div class="op-row-main" onclick="showDetail(\''+n.replace(/'/g,"\\'")+'\')">'+
+        '<div class="op-col-name"><span class="op-link">'+n+'</span></div>'+
+        '<div class="op-col"><div class="op-col-lbl">Jobs</div><div class="op-col-val">'+njobs+'</div></div>'+
+        '<div class="op-col"><div class="op-col-lbl">Pieces</div><div class="op-col-val">'+d.pcs+'</div></div>'+
+        '<div class="op-col"><div class="op-col-lbl">Revenue</div><div class="op-col-val rev-strong">$'+d.rev.toFixed(2)+'</div></div>'+
+        '<div class="op-col"><div class="op-col-lbl">Pcs/Hr</div><div class="op-col-val">'+phr2+'</div></div>'+
+        '<div class="op-col"><div class="op-col-lbl">Machine</div><div class="op-col-val op-mac">'+macs+'</div></div>'+
+      '</div>';
+      // inline timeline only for single-day periods
+      if(singleDay){
+        var jobArr=Object.values(d.jobObjs);
+        var tl=buildTimeline(jobArr,d.breakLog);
+        if(tl)h+='<div class="op-inline-tl">'+tl+'</div>';
+      }
+      h+='</div>';
     });
-    tbl+='</tbody></table>';
-    document.getElementById('op-table-wrap').innerHTML=tbl;
+    document.getElementById('opTableWrap').innerHTML=h;
   }
 
+  // Department Job Log
+  renderDeptLog(rows);
+
+  // Machine util
   var macMap={};
-  rows.forEach(function(r){if(!macMap[r.machine])macMap[r.machine]=0;macMap[r.machine]++;});
-  var maxMac=Math.max.apply(null,Object.values(macMap).concat([1]));
-  if(Object.keys(macMap).length===0){document.getElementById('mac-wrap').innerHTML='<div class="empty-state">No data.</div>';}
+  rows.forEach(function(r){var k=uniqueJobKey(r);if(!macMap[r.machine])macMap[r.machine]={};macMap[r.machine][k]=1;});
+  var macKeys=Object.keys(macMap);
+  if(macKeys.length===0){document.getElementById('macWrap').innerHTML='<div class="empty">No data.</div>';}
   else{
-    var macHtml=Object.entries(macMap).sort(function(a,b){return b[1]-a[1]}).map(function(e){
-      return'<div class="mac-row"><div class="mac-name">'+e[0].split('(')[0].trim()+'</div><div class="bar-wrap"><div class="bar-fill" style="width:'+Math.round(e[1]/maxMac*100)+'%"></div></div><div class="mac-jobs">'+e[1]+' jobs</div></div>';
+    var counts=macKeys.map(function(m){return {name:m,c:Object.keys(macMap[m]).length}}).sort(function(a,b){return b.c-a.c});
+    var maxC=Math.max.apply(null,counts.map(function(x){return x.c}).concat([1]));
+    document.getElementById('macWrap').innerHTML=counts.map(function(x){
+      return '<div class="machine-row"><div class="machine-name">'+x.name.split('(')[0].trim()+'</div><div class="bar-track"><div class="bar-fill" style="width:'+Math.round(x.c/maxC*100)+'%"></div></div><div class="bar-count">'+x.c+' jobs</div></div>';
     }).join('');
-    document.getElementById('mac-wrap').innerHTML=macHtml;
   }
 
+  // Placement
   var plMap={};
   rows.forEach(function(r){if(!plMap[r.placement])plMap[r.placement]={pcs:0,rev:0};plMap[r.placement].pcs+=Number(r.qty);plMap[r.placement].rev+=Number(r.assetRevenue);});
-  if(Object.keys(plMap).length===0){document.getElementById('pl-wrap').innerHTML='<div class="empty-state">No data.</div>';}
+  var plKeys=Object.keys(plMap);
+  if(plKeys.length===0){document.getElementById('plWrap').innerHTML='<div class="empty">No data.</div>';}
   else{
-    var plTotPcs=Object.values(plMap).reduce(function(s,v){return s+v.pcs},0);
-    var plTotRev=Object.values(plMap).reduce(function(s,v){return s+v.rev},0);
-    var plHtml='<div class="pl-summary"><div class="pl-sum-card"><div class="pl-sum-label">Total pieces</div><div class="pl-sum-val">'+plTotPcs.toLocaleString()+'</div></div><div class="pl-sum-card"><div class="pl-sum-label">Total revenue</div><div class="pl-sum-val">$'+plTotRev.toFixed(2)+'</div></div></div><div class="pl-grid">';
-    Object.entries(plMap).sort(function(a,b){return b[1].pcs-a[1].pcs}).forEach(function(e){
-      plHtml+='<div class="pl-card"><div class="pl-tag">'+e[0]+'</div><div class="pl-pcs">'+e[1].pcs.toLocaleString()+'</div><div class="pl-rev">$'+e[1].rev.toFixed(2)+'</div></div>';
+    var plTotP=Object.values(plMap).reduce(function(s,v){return s+v.pcs},0);
+    var plTotR=Object.values(plMap).reduce(function(s,v){return s+v.rev},0);
+    var h='<div class="pl-summary"><div class="pl-sum-card"><div class="pl-sum-label">Total Pieces</div><div class="pl-sum-val">'+plTotP.toLocaleString()+'</div></div><div class="pl-sum-card"><div class="pl-sum-label">Total Revenue</div><div class="pl-sum-val">$'+plTotR.toFixed(2)+'</div></div></div><div class="pl-grid">';
+    plKeys.sort(function(a,b){return plMap[b].pcs-plMap[a].pcs}).forEach(function(p){
+      h+='<div class="pl-card"><div class="pl-tag">'+p+'</div><div class="pl-pcs">'+plMap[p].pcs.toLocaleString()+'</div><div class="pl-rev">$'+plMap[p].rev.toFixed(2)+'</div></div>';
     });
-    plHtml+='</div>';
-    document.getElementById('pl-wrap').innerHTML=plHtml;
+    h+='</div>';
+    document.getElementById('plWrap').innerHTML=h;
   }
 }
 
-function renderMainEmpty(){
-  document.getElementById('k-jobs').textContent='0';
-  document.getElementById('k-pcs').textContent='0';
-  document.getElementById('k-rev').textContent='$0.00';
-  document.getElementById('k-phr').textContent='—';
-  document.getElementById('op-table-wrap').innerHTML='<div class="empty-state">No data for this period.</div>';
-  document.getElementById('mac-wrap').innerHTML='<div class="empty-state">No data.</div>';
-  document.getElementById('pl-wrap').innerHTML='<div class="empty-state">No data.</div>';
+function renderEmpty(){
+  ['kJobs','kPcs','kRev','kPhr'].forEach(function(id){setTxt(id,'0')});
+  setTxt('kRev','$0.00');
+  document.getElementById('opTableWrap').innerHTML='<div class="empty">No data for this period.</div>';
+  document.getElementById('macWrap').innerHTML='<div class="empty">No data.</div>';
+  document.getElementById('plWrap').innerHTML='<div class="empty">No data.</div>';
+  document.getElementById('deptLogWrap').innerHTML='<div class="empty">No data.</div>';
+}
+
+// ═══ DEPARTMENT JOB LOG ═══
+function renderDeptLog(rows){
+  var wrap=document.getElementById('deptLogWrap');
+  if(!rows.length){wrap.innerHTML='<div class="empty">No jobs for this period.</div>';return;}
+  // group rows into jobs
+  var jobMap={};
+  rows.forEach(function(r){
+    var k=r.jobNum+'|'+r.operator+'|'+r.startTime+'|'+r.date;
+    if(!jobMap[k])jobMap[k]={jobNum:r.jobNum,jobName:r.jobName,operator:r.operator,machine:r.machine,startTime:r.startTime,stopTime:r.endTime,startMins:Number(r.startMins),stopMins:Number(r.stopMins),netMins:Number(r.netMins),breakMins:Number(r.breakMins),date:r.date,notes:r.notes,breakLog:r.breakLog,assets:[],totPcs:0,totRev:0};
+    jobMap[k].assets.push({placement:r.placement,sizes:r.sizes,qty:Number(r.qty),rev:Number(r.assetRevenue)});
+    jobMap[k].totPcs+=Number(r.qty);
+    jobMap[k].totRev+=Number(r.assetRevenue);
+  });
+  var jobs=Object.values(jobMap);
+  // group by date
+  var byDate={};
+  jobs.forEach(function(j){if(!byDate[j.date])byDate[j.date]=[];byDate[j.date].push(j);});
+  var dateKeys=Object.keys(byDate).sort(function(a,b){return new Date(b)-new Date(a)});
+
+  var html='';
+  dateKeys.forEach(function(dk){
+    var dayJobs=byDate[dk].sort(function(a,b){return a.startMins-b.startMins;});
+    var dJobs=dayJobs.length;
+    var dPcs=dayJobs.reduce(function(s,j){return s+j.totPcs},0);
+    var dRev=dayJobs.reduce(function(s,j){return s+j.totRev},0);
+    var conflicts=detectConflicts(dayJobs);
+    var dateStr=new Date(dk).toLocaleDateString('en-US',{weekday:'long',month:'short',day:'numeric'});
+    html+='<div class="dept-day"><div class="dept-day-hdr"><div class="dept-day-title">'+dateStr+'</div><div class="dept-day-stats"><span><b>'+dJobs+'</b> job'+(dJobs!==1?'s':'')+'</span><span><b>'+dPcs+'</b> pcs</span>'+(conflicts.count>0?'<span class="dept-conflict">'+conflicts.count+' time conflict'+(conflicts.count!==1?'s':'')+'</span>':'')+'<span class="rev">$'+dRev.toFixed(2)+'</span></div></div>';
+    html+='<table class="dept-log-table"><thead><tr><th>Job #</th><th>Operator</th><th>Description</th><th class="num">Pcs</th><th class="num">Pcs/Hr</th><th>Duration</th><th class="num">Revenue</th></tr></thead><tbody>';
+    dayJobs.forEach(function(j){
+      var phr=j.netMins>0?(j.totPcs/(j.netMins/60)).toFixed(1):'—';
+      var meta=j.machine.split('(')[0].trim()+' · '+j.startTime+'→'+j.stopTime;
+      var breakStr='';
+      if(j.breakLog){try{var arr=JSON.parse(j.breakLog);if(arr&&arr.length){breakStr=' · breaks: '+arr.map(function(b){return b.startTime+'-'+b.stopTime}).join(', ');}}catch(e){}}
+      var placements=j.assets.map(function(a){return a.placement}).join(', ');
+      var conflictTag=conflicts.jobKeys[j.jobNum+'|'+j.startMins]?'<span class="dlog-conflict-tag">Time Conflict</span>':'';
+      html+='<tr><td><span class="dlog-jobnum">'+j.jobNum+'</span></td><td><span class="dlog-op">'+j.operator+'</span></td><td><div class="dlog-desc">'+(j.jobName||'—')+conflictTag+'</div><div class="dlog-meta">'+placements+' · '+meta+breakStr+'</div>'+(j.notes?'<div class="dlog-notes">'+j.notes+'</div>':'')+'</td><td class="num">'+j.totPcs+'</td><td class="num">'+phr+'</td><td>'+fmtMin(j.netMins)+'</td><td class="num rev-strong">$'+j.totRev.toFixed(2)+'</td></tr>';
+    });
+    html+='</tbody></table></div>';
+  });
+  wrap.innerHTML=html;
+}
+
+// ═══ CONFLICT DETECTION ═══
+function detectConflicts(dayJobs){
+  var result={count:0,jobKeys:{}};
+  // group by machine
+  var byMac={};
+  dayJobs.forEach(function(j){if(!byMac[j.machine])byMac[j.machine]=[];byMac[j.machine].push(j);});
+  Object.keys(byMac).forEach(function(mac){
+    var list=byMac[mac].slice().sort(function(a,b){return a.startMins-b.startMins;});
+    for(var i=0;i<list.length;i++){
+      for(var k=i+1;k<list.length;k++){
+        if(list[k].startMins<list[i].stopMins && list[i].startMins<list[k].stopMins){
+          var key1=list[i].jobNum+'|'+list[i].startMins;
+          var key2=list[k].jobNum+'|'+list[k].startMins;
+          if(!result.jobKeys[key1]){result.jobKeys[key1]=1;}
+          if(!result.jobKeys[key2]){result.jobKeys[key2]=1;}
+        }
+      }
+    }
+  });
+  result.count=Object.keys(result.jobKeys).length;
+  return result;
 }
 
 function showDetail(op){
   currentDetailOp=op;
-  document.getElementById('main-view').classList.add('hidden');
-  document.getElementById('detail-view').classList.add('active');
-  document.getElementById('d-name').textContent=op;
-  document.querySelectorAll('#detail-period .ptab').forEach(function(t,i){t.classList.toggle('on',i===4)});
+  document.getElementById('mainView').style.display='none';
+  document.getElementById('opDetail').style.display='block';
+  document.getElementById('dName').textContent=op;
+  document.querySelectorAll('#detailPeriod .per-btn').forEach(function(b,i){b.classList.toggle('active',i===4)});
   currentDetailPeriod='thisMonth';
   renderDetail(op);
   window.scrollTo({top:0,behavior:'smooth'});
 }
+function showMain(){document.getElementById('mainView').style.display='block';document.getElementById('opDetail').style.display='none';window.scrollTo({top:0,behavior:'smooth'});}
 
 function renderDetail(op){
-  document.getElementById('d-log-wrap').innerHTML='<div class="loading-row"><div class="spinner"></div>Loading…</div>';
-  fetch(SCRIPT_URL+'?action=getLogs&period='+currentDetailPeriod+'&operator='+encodeURIComponent(op))
-    .then(function(r){return r.json()})
-    .then(function(d){
-      var rows=d.rows||[];
-      var uniqueJobs={};
-      rows.forEach(function(r){
-        var k=r.jobNum+'|'+r.startTime;
-        if(!uniqueJobs[k])uniqueJobs[k]={jobNum:r.jobNum,jobName:r.jobName,machine:r.machine,startTime:r.startTime,endTime:r.endTime,netMins:Number(r.netMins),breakMins:Number(r.breakMins),date:r.date,notes:r.notes,assets:[],totPcs:0,totRev:0};
-        uniqueJobs[k].assets.push({placement:r.placement,sizes:r.sizes,qty:Number(r.qty),rev:Number(r.assetRevenue)});
-        uniqueJobs[k].totPcs+=Number(r.qty);
-        uniqueJobs[k].totRev+=Number(r.assetRevenue);
-      });
-      var jobList=Object.values(uniqueJobs).sort(function(a,b){return new Date(b.date)-new Date(a.date)});
-      var totPcs=rows.reduce(function(s,r){return s+Number(r.qty)},0);
-      var totRev=rows.reduce(function(s,r){return s+Number(r.assetRevenue)},0);
-      var totNetMins=jobList.reduce(function(s,j){return s+j.netMins},0);
-      var phr=totNetMins>0?((totPcs/(totNetMins/60)).toFixed(1)):'—';
-      document.getElementById('d-sub').textContent=currentDetailPeriod.replace(/([A-Z])/g,' $1')+' · '+jobList.length+' jobs';
-      document.getElementById('d-jobs').textContent=jobList.length;
-      document.getElementById('d-pcs').textContent=totPcs.toLocaleString();
-      document.getElementById('d-rev').textContent='$'+totRev.toFixed(2);
-      document.getElementById('d-phr').textContent=phr;
-      document.getElementById('d-log-title').textContent='Job log — '+currentDetailPeriod.replace(/([A-Z])/g,' $1').toLowerCase();
-      if(jobList.length===0){document.getElementById('d-log-wrap').innerHTML='<div class="empty-state">No jobs for this period.</div>';return;}
-      var logHtml=jobList.map(function(j){
+  document.getElementById('dLogWrap').innerHTML='<div class="loading-row"><div class="spinner"></div>Loading…</div>';
+  fetch(SCRIPT_URL+'?action=getLogs&period='+currentDetailPeriod+'&operator='+encodeURIComponent(op)).then(function(r){return r.json()}).then(function(d){
+    var rows=d.rows||[];
+    // group into jobs
+    var jobMap={};
+    rows.forEach(function(r){
+      var k=r.jobNum+'|'+r.startTime+'|'+r.date;
+      if(!jobMap[k])jobMap[k]={jobNum:r.jobNum,jobName:r.jobName,machine:r.machine,startTime:r.startTime,stopTime:r.endTime,startMins:Number(r.startMins),stopMins:Number(r.stopMins),netMins:Number(r.netMins),breakMins:Number(r.breakMins),date:r.date,notes:r.notes,breakLog:r.breakLog,assets:[],totPcs:0,totRev:0};
+      jobMap[k].assets.push({placement:r.placement,sizes:r.sizes,qty:Number(r.qty),rev:Number(r.assetRevenue)});
+      jobMap[k].totPcs+=Number(r.qty);
+      jobMap[k].totRev+=Number(r.assetRevenue);
+    });
+    var jobList=Object.values(jobMap);
+    var totPcs=rows.reduce(function(s,r){return s+Number(r.qty)},0);
+    var totRev=rows.reduce(function(s,r){return s+Number(r.assetRevenue)},0);
+    var totNet=jobList.reduce(function(s,j){return s+j.netMins},0);
+    var phr=totNet>0?(totPcs/(totNet/60)).toFixed(1):'—';
+    document.getElementById('dSub').textContent=currentDetailPeriod.replace(/([A-Z])/g,' $1')+' · '+jobList.length+' jobs';
+    setTxt('dJobs',jobList.length);setTxt('dPcs',totPcs.toLocaleString());setTxt('dRev','$'+totRev.toFixed(2));setTxt('dPhr',phr);
+    document.getElementById('dLogTitle').textContent='Job Log — '+currentDetailPeriod.replace(/([A-Z])/g,' $1').toLowerCase();
+
+    if(jobList.length===0){document.getElementById('dLogWrap').innerHTML='<div class="empty">No jobs for this period.</div>';return;}
+
+    // group by date
+    var byDate={};
+    jobList.forEach(function(j){var dk=j.date;if(!byDate[dk])byDate[dk]=[];byDate[dk].push(j);});
+    var dateKeys=Object.keys(byDate).sort(function(a,b){return new Date(b)-new Date(a)});
+    // collect break logs per date
+    var breaksByDate={};
+    jobList.forEach(function(j){
+      if(j.breakLog){
+        try{var arr=JSON.parse(j.breakLog);if(arr&&arr.length){breaksByDate[j.date]=(breaksByDate[j.date]||[]).concat(arr);}}catch(e){}
+      }
+    });
+
+    var html='';
+    dateKeys.forEach(function(dk){
+      var dayJobs=byDate[dk].sort(function(a,b){return a.startMins-b.startMins});
+      var dateStr=new Date(dk).toLocaleDateString('en-US',{weekday:'long',month:'short',day:'numeric',year:'numeric'});
+      html+='<div class="day-group"><div class="day-header">'+dateStr+'</div>';
+      // timeline for this day
+      var tl=buildTimeline(dayJobs,breaksByDate[dk]||[]);
+      if(tl)html+=tl;
+      dayJobs.forEach(function(j){
         var assetMeta=j.assets.map(function(a){return a.placement+' · '+a.sizes+' · '+a.qty+' pcs'}).join(' | ');
         var breakStr=j.breakMins>0?' · -'+j.breakMins+'m breaks':'';
-        var dateStr=j.date?new Date(j.date).toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'}):'';
-        return'<div class="job-row"><div class="job-top"><div class="job-num">'+j.jobNum+'</div><div><div class="job-name">'+j.jobName+'</div><div class="job-meta">'+j.machine+' · '+j.startTime+' → '+j.endTime+' · '+fmtM(j.netMins)+' net'+breakStr+'</div><div class="job-meta">'+assetMeta+'</div>'+(j.notes?'<div class="job-notes">'+j.notes+'</div>':'')+'</div><div class="job-right"><div class="job-date">'+dateStr+'</div><div class="job-rev">$'+j.totRev.toFixed(2)+'</div><div class="job-pcs">'+j.totPcs+' pcs</div></div></div></div>';
-      }).join('');
-      document.getElementById('d-log-wrap').innerHTML=logHtml;
-    }).catch(function(){document.getElementById('d-log-wrap').innerHTML='<div class="empty-state">Could not load data.</div>';});
+        html+='<div class="job-row"><div class="job-top"><div class="job-num2">'+j.jobNum+'</div><div><div class="job-name2">'+j.jobName+'</div><div class="job-meta2">'+j.machine.split('(')[0].trim()+' · '+j.startTime+' → '+j.stopTime+' · '+fmtMin(j.netMins)+' net'+breakStr+'</div><div class="job-meta2">'+assetMeta+'</div>'+(j.notes?'<div class="job-notes2">'+j.notes+'</div>':'')+'</div><div class="job-right2"><div class="job-rev2">$'+j.totRev.toFixed(2)+'</div><div class="job-pcs2">'+j.totPcs+' pcs</div></div></div></div>';
+      });
+      html+='</div>';
+    });
+    document.getElementById('dLogWrap').innerHTML=html;
+  }).catch(function(){document.getElementById('dLogWrap').innerHTML='<div class="empty">Could not load data.</div>';});
 }
 
-function showMain(){
-  document.getElementById('main-view').classList.remove('hidden');
-  document.getElementById('detail-view').classList.remove('active');
-  window.scrollTo({top:0,behavior:'smooth'});
+// dashboard timeline (no changeover, matches tracker logic)
+function buildTimeline(dayJobs,breaks){
+  var blocks=dayJobs.map(function(j){return {start:j.startMins,end:j.stopMins,label:j.jobNum}}).filter(function(b){return b.start!=null&&b.end!=null&&!isNaN(b.start)&&!isNaN(b.end)&&b.end>b.start}).sort(function(a,b){return a.start-b.start});
+  if(!blocks.length)return '';
+  var SHIFT_START=8*60,SHIFT_END=17*60;
+  var shiftStart=SHIFT_START,shiftEnd=SHIFT_END;
+  blocks.forEach(function(b){if(b.start<shiftStart)shiftStart=b.start;if(b.end>shiftEnd)shiftEnd=b.end;});
+  breaks.forEach(function(b){if(b.startMins<shiftStart)shiftStart=b.startMins;if(b.endMins>shiftEnd)shiftEnd=b.endMins;});
+  var span=shiftEnd-shiftStart;if(span<=0)return '';
+
+  var segs='';var cursor=shiftStart;
+  blocks.forEach(function(blk,i){
+    if(blk.start>cursor){var w=((blk.start-cursor)/span*100).toFixed(2);segs+='<div class="tl-seg-wrap" style="width:'+w+'%;"><div style="width:100%;background:#e2e8f0;height:100%;"></div><div class="tl-tooltip">Gap<br>'+fmt12(cursor)+' → '+fmt12(blk.start)+'<br>'+fmtMin(blk.start-cursor)+'</div></div>';cursor=blk.start;}
+    var w=((blk.end-blk.start)/span*100).toFixed(2);
+    var isLast=i===blocks.length-1;
+    segs+='<div class="tl-seg-wrap" style="width:'+w+'%;"><div style="width:100%;background:#2563eb;height:100%;display:flex;align-items:center;justify-content:center;overflow:hidden;'+(!isLast?'border-right:3px solid #0f172a;':'')+'"><span style="font-size:10px;font-weight:700;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:0 3px;">'+blk.label+'</span></div><div class="tl-tooltip">Job '+blk.label+'<br>Started '+fmt12(blk.start)+' → Finished '+fmt12(blk.end)+'<br>'+fmtMin(blk.end-blk.start)+' production</div></div>';
+    cursor=blk.end;
+  });
+  if(cursor<shiftEnd){var w=((shiftEnd-cursor)/span*100).toFixed(2);segs+='<div style="width:'+w+'%;background:#e2e8f0;height:100%;"></div>';}
+
+  var breakOverlay='';
+  breaks.forEach(function(b){
+    var left=(b.startMins-shiftStart)/span*100;
+    var width=Math.max((b.endMins-b.startMins)/span*100,1.2);
+    var bColor=b.color||'#f59e0b';
+    var overNote=(b.over&&b.over>3)?' ('+b.over+'min over)':'';
+    breakOverlay+='<div class="tl-break-ov" style="left:'+left.toFixed(2)+'%;width:'+width.toFixed(2)+'%;background:'+bColor+';"><span>B</span><div class="tl-tooltip">'+b.label+'<br>'+b.startTime+' → '+b.stopTime+overNote+'</div></div>';
+  });
+
+  return '<div style="padding:4px 0 10px;"><div style="display:flex;justify-content:space-between;font-size:10px;color:var(--muted);margin-bottom:3px;"><span>'+fmt12(shiftStart)+'</span><span>Shift Timeline</span><span>'+fmt12(shiftEnd)+'</span></div><div style="position:relative;"><div style="display:flex;height:24px;border-radius:6px;overflow:visible;border:1px solid var(--border);">'+segs+'</div>'+breakOverlay+'</div><div style="display:flex;gap:12px;margin-top:6px;flex-wrap:wrap;"><div style="display:flex;align-items:center;gap:4px;font-size:10px;color:var(--muted);"><div style="width:8px;height:8px;border-radius:2px;background:#2563eb;"></div>Job</div>'+(breaks.length?'<div style="display:flex;align-items:center;gap:4px;font-size:10px;color:var(--muted);"><div style="width:8px;height:8px;border-radius:2px;background:#f59e0b;"></div>Break</div>':'')+'<div style="display:flex;align-items:center;gap:4px;font-size:10px;color:var(--muted);"><div style="width:8px;height:8px;border-radius:2px;background:#e2e8f0;"></div>Gap</div></div></div>';
 }
 
-function fmtM(m){var h=Math.floor(m/60),mn=m%60;return h>0?h+'h '+mn+'m':mn+'m';}
+function setTxt(id,val){var el=document.getElementById(id);if(el)el.textContent=val;}
 </script>
 </body>
 </html>

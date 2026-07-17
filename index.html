@@ -1,385 +1,873 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8"/>
-<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-<title>DecoPress — Heat Press Tracker</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Heat Press Production Tracker</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
-:root{--blue:#185FA5;--blue-light:#E6F1FB;--blue-dark:#0C447C;--green:#1a6b3c;--bg:#F0F4FA;--surface:#fff;--border:#dde3f0;--text:#1a1a2e;--muted:#6b7280;--amber:#BA7517;--amber-light:#FEF3CD;--red:#A32D2D;--rs:6px;--r:10px}
+:root{
+  --navy:#1a2e4a;--navy2:#15263e;--blue:#1e4d8c;--accent:#2563eb;--accent2:#1d4ed8;
+  --bg:#eef1f5;--card:#fff;--border:#dde3ec;--text:#0f172a;--muted:#64748b;--light:#f8fafc;
+  --green:#16a34a;--red:#dc2626;--amber:#d97706;
+}
 *{box-sizing:border-box;margin:0;padding:0}
-body{font-family:'Segoe UI',system-ui,sans-serif;background:var(--bg);color:var(--text);font-size:14px;min-height:100vh}
-.nav{background:var(--blue-dark);padding:0 1.5rem;display:flex;align-items:center;justify-content:space-between;height:52px;position:sticky;top:0;z-index:100}
-.nav-left{display:flex;align-items:center;gap:12px}
-.nav-logo-box{background:rgba(255,255,255,.18);border-radius:6px;width:32px;height:32px;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;color:#fff}
-.nav-title{color:#fff;font-size:14px;font-weight:600}
-.nav-right{display:flex;align-items:center;gap:16px}
-.nav-field{display:flex;align-items:center;gap:8px}
-.nav-label{font-size:12px;color:rgba(255,255,255,.7);font-weight:500}
-.nav-select{height:32px;padding:0 10px;border:1px solid rgba(255,255,255,.25);border-radius:var(--rs);font-size:13px;background:rgba(255,255,255,.12);color:#fff;cursor:pointer;min-width:160px}
-.nav-select option{background:#1a2744;color:#fff}
-.nav-date{font-size:12px;color:rgba(255,255,255,.6)}
-.main{max-width:900px;margin:0 auto;padding:1.5rem}
-.entry-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:1.4rem 1.5rem;margin-bottom:1rem}
-.section-label{font-size:11px;font-weight:700;color:var(--blue);text-transform:uppercase;letter-spacing:.08em;margin-bottom:1rem;display:flex;align-items:center;gap:6px}
-.section-label::before{content:'';display:block;width:3px;height:14px;background:var(--blue);border-radius:2px}
-.g2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-.f{display:flex;flex-direction:column;gap:3px}
-.f label{font-size:11px;font-weight:500;color:var(--muted)}
-.f input,.f select,.f textarea{padding:0 10px;border:1px solid var(--border);border-radius:var(--rs);font-size:13px;background:var(--surface);color:var(--text);width:100%}
-.f input,.f select{height:34px}
-.f textarea{padding:8px 10px;resize:vertical;min-height:60px;font-family:inherit}
-.f input:focus,.f select:focus,.f textarea:focus{outline:none;border-color:var(--blue);box-shadow:0 0 0 3px var(--blue-light)}
-.f input.err,.f select.err{border-color:var(--red)!important}
-.av{height:34px;padding:0 10px;border:1px solid var(--border);border-radius:var(--rs);font-size:13px;background:var(--bg);display:flex;align-items:center;font-weight:600;color:var(--green)}
-.av.neutral{color:var(--muted);font-weight:400}
-.time-row{display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:10px;margin-bottom:.75rem}
-.breaks-inline{display:flex;align-items:center;gap:10px;padding:.65rem 1rem;background:var(--bg);border-radius:var(--rs);margin-bottom:.65rem;flex-wrap:wrap}
-.breaks-inline-label{font-size:11px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;margin-right:4px;white-space:nowrap}
-.brk{display:flex;align-items:center;gap:5px;padding:4px 12px;border:1px solid var(--border);border-radius:14px;font-size:12px;font-weight:500;color:var(--muted);background:var(--surface);cursor:pointer;user-select:none;transition:all .15s;white-space:nowrap}
-.brk .dot{width:7px;height:7px;border-radius:50%;background:var(--border);flex-shrink:0}
-.brk.on{background:var(--amber-light);border-color:var(--amber);color:var(--amber)}
-.brk.on .dot{background:var(--amber)}
-.brk-sum{font-size:11px;color:var(--muted);margin-left:auto}
-.brk-sum b{color:var(--blue)}
-.hdiv{height:1px;background:var(--border);margin:1rem 0}
-.assets-header{display:grid;grid-template-columns:150px 1fr 75px 90px 75px 28px;gap:8px;padding:0 0 6px;border-bottom:1px solid var(--border);margin-bottom:6px}
-.assets-header span{font-size:10px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
-.asset-row{display:grid;grid-template-columns:150px 1fr 75px 90px 75px 28px;gap:8px;align-items:start;margin-bottom:8px}
-.asset-row .f input,.asset-row .f select{height:32px;font-size:12px}
-.size-cell{display:flex;flex-direction:column;gap:3px}
-.srow{display:flex;gap:4px;flex-wrap:wrap}
-.sp{padding:3px 8px;border:1px solid var(--border);border-radius:12px;font-size:11px;font-weight:500;color:var(--muted);cursor:pointer;user-select:none;background:var(--surface);transition:all .1s}
-.sp.on{background:var(--blue);border-color:var(--blue);color:#fff}
-.no-size-warn{font-size:10px;color:var(--red);display:none}
-.rm-row{display:flex;align-items:center;justify-content:center;padding-top:4px}
-.rm-row button{background:none;border:none;cursor:pointer;color:var(--muted);font-size:16px;padding:2px 4px;border-radius:4px}
-.rm-row button:hover{color:var(--red)}
-.add-asset-btn{display:inline-flex;align-items:center;gap:5px;margin-top:4px;padding:5px 12px;border:1.5px dashed var(--border);border-radius:var(--rs);background:transparent;color:var(--muted);font-size:12px;cursor:pointer;transition:all .15s}
-.add-asset-btn:hover{border-color:var(--blue);color:var(--blue)}
-.add-job-btn{margin-top:1.1rem;padding:10px 28px;background:var(--blue);color:#fff;border:none;border-radius:var(--rs);font-size:14px;font-weight:600;cursor:pointer;transition:background .15s}
-.add-job-btn:hover{background:var(--blue-dark)}
-.stats-row{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:1rem}
-.stat{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:.85rem 1.1rem}
-.stat-label{font-size:10px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;margin-bottom:5px}
-.stat-val{font-size:24px;font-weight:700;color:var(--blue)}
-.job-list-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:1.2rem 1.5rem;margin-bottom:1rem}
-.jl-header{display:grid;grid-template-columns:80px 1fr 130px 70px 80px 80px 80px 70px;gap:8px;padding-bottom:7px;border-bottom:1px solid var(--border)}
-.jl-header span{font-size:10px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
-.jl-row{display:grid;grid-template-columns:80px 1fr 130px 70px 80px 80px 80px 70px;gap:8px;padding:9px 0;border-bottom:1px solid var(--bg);align-items:center}
-.jl-row:last-child{border-bottom:none}
-.jl-jobnum{font-weight:700;font-size:13px}
-.jl-name{font-size:13px;color:var(--muted)}
-.tag{display:inline-block;padding:2px 7px;border-radius:8px;font-size:10px;font-weight:600;background:var(--blue-light);color:var(--blue);margin-right:3px;margin-bottom:2px}
-.jl-pcs{font-size:13px;font-weight:600}
-.jl-rev{font-size:13px;font-weight:600}
-.jl-time{font-size:12px;color:var(--muted)}
-.status-unsaved{display:flex;align-items:center;gap:5px;font-size:12px;font-weight:500;color:var(--amber)}
-.status-saved{display:flex;align-items:center;gap:5px;font-size:12px;font-weight:500;color:var(--green)}
-.status-dot-amber{width:7px;height:7px;border-radius:50%;background:var(--amber)}
-.status-dot-green{width:7px;height:7px;border-radius:50%;background:var(--green)}
-.jl-actions{display:flex;gap:6px;align-items:center}
-.edit-btn,.del-btn{background:none;border:1px solid var(--border);border-radius:4px;cursor:pointer;padding:3px 7px;font-size:11px;color:var(--muted)}
-.edit-btn:hover{border-color:var(--blue);color:var(--blue)}
-.del-btn:hover{border-color:var(--red);color:var(--red)}
-.save-bar{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:.9rem 1.5rem;display:flex;align-items:center;justify-content:space-between}
-.save-bar-left{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--muted)}
-.save-dot{width:8px;height:8px;border-radius:50%;background:var(--amber)}
-.save-all-btn{padding:10px 28px;background:var(--green);color:#fff;border:none;border-radius:var(--rs);font-size:14px;font-weight:600;cursor:pointer;transition:background .15s}
-.save-all-btn:hover{background:#145230}
-.save-all-btn:disabled{background:#b0bec5;cursor:not-allowed}
-.toast{position:fixed;bottom:2rem;left:50%;transform:translateX(-50%);background:var(--green);color:#fff;padding:10px 24px;border-radius:20px;font-size:13px;font-weight:600;opacity:0;transition:opacity .3s;pointer-events:none;z-index:999}
-.toast.show{opacity:1}
-.loading{position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(255,255,255,.7);display:flex;align-items:center;justify-content:center;z-index:999;font-size:14px;font-weight:600;color:var(--blue);display:none}
+body{font-family:'Inter',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;font-size:14px}
+.header{background:var(--navy);padding:0 24px;display:flex;align-items:center;justify-content:space-between;height:44px;box-shadow:0 2px 8px rgba(0,0,0,.25);position:sticky;top:0;z-index:50}
+.header-left{display:flex;align-items:center;gap:10px}
+.dp-badge{width:28px;height:28px;background:var(--accent);border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;color:#fff;letter-spacing:.5px}
+.header-title{font-size:14px;font-weight:600;color:#fff}
+.header-right{display:flex;align-items:center;gap:20px}
+.header-field{display:flex;align-items:center;gap:7px}
+.header-field label{font-size:11px;color:rgba(255,255,255,.55);font-weight:500;white-space:nowrap}
+.header-select{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.15);color:#fff;border-radius:5px;padding:5px 8px;font-family:'Inter',sans-serif;font-size:12px;font-weight:500;outline:none;cursor:pointer;min-width:150px;transition:border-color .15s}
+.header-select:focus{border-color:var(--accent)}
+.header-select option{background:#1a2e4a;color:#fff}
+.header-date{font-size:12px;color:rgba(255,255,255,.6);font-weight:500;white-space:nowrap}
+.main{max-width:780px;margin:0 auto;padding:20px 16px 60px}
+.alert{display:none;padding:10px 14px;border-radius:7px;font-size:13px;font-weight:600;margin-bottom:14px}
+.alert.show{display:block}
+.alert.ok{background:#dcfce7;color:var(--green)}
+.alert.bad{background:#fee2e2;color:var(--red)}
+.summary-row{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:18px}
+.sum-card{background:var(--card);border-radius:8px;padding:14px 16px;box-shadow:0 1px 3px rgba(0,0,0,.07);border:1px solid var(--border)}
+.sum-card.highlight{background:var(--navy);border-color:var(--navy)}
+.sum-label{font-size:10px;font-weight:600;text-transform:uppercase;letter-spacing:.8px;color:var(--muted);margin-bottom:6px}
+.sum-card.highlight .sum-label{color:rgba(255,255,255,.55)}
+.sum-val{font-size:22px;font-weight:700;color:var(--accent);line-height:1}
+.sum-card.highlight .sum-val{color:#fff}
+.sum-sub{font-size:11px;color:var(--muted);margin-top:3px}
+.sum-card.highlight .sum-sub{color:rgba(255,255,255,.5)}
+.section{background:var(--card);border-radius:8px;box-shadow:0 1px 3px rgba(0,0,0,.07);border:1px solid var(--border);margin-bottom:12px;overflow:hidden}
+.section-head{display:flex;align-items:center;gap:8px;padding:12px 16px 0;margin-bottom:12px}
+.section-dot{width:8px;height:8px;border-radius:50%;background:var(--accent);flex-shrink:0}
+.section-title{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:1px;color:var(--text)}
+.section-body{padding:0 16px 16px}
+.row{display:grid;gap:10px;margin-bottom:10px}
+.row.c2{grid-template-columns:1fr 1fr}
+.row.c3{grid-template-columns:1fr 1fr 1fr}
+.fg{display:flex;flex-direction:column;gap:3px}
+.fg label{font-size:11px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.5px}
+.fg label .req{color:var(--red)}
+input[type=text],input[type=number],select,textarea{border:1px solid var(--border);border-radius:5px;padding:7px 10px;font-family:'Inter',sans-serif;font-size:13px;color:var(--text);background:#fff;outline:none;width:100%;transition:border-color .15s,box-shadow .15s}
+input:focus,select:focus,textarea:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(37,99,235,.1)}
+input.err,select.err{border-color:var(--red);box-shadow:0 0 0 3px rgba(220,38,38,.08)}
+textarea{resize:vertical;min-height:50px}
+.time-row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+/* SCROLL TIME PICKER */
+.time-picker-wrap{position:relative;display:inline-block;width:100%}
+.time-picker-display{border:1.5px solid var(--border);border-radius:7px;padding:8px 11px;font-size:13px;color:var(--text);background:var(--card);cursor:pointer;display:flex;align-items:center;justify-content:space-between;transition:border-color .15s}
+.time-picker-display:hover{border-color:var(--accent)}
+.time-picker-display.active{border-color:var(--accent);box-shadow:0 0 0 3px rgba(37,99,235,.1)}
+.time-picker-display .tp-val{font-weight:600}
+.time-picker-display .tp-icon{color:var(--muted);font-size:14px}
+.time-picker-popup{display:none;position:absolute;top:calc(100% + 4px);left:0;z-index:100;background:var(--card);border:1.5px solid var(--border);border-radius:10px;box-shadow:0 8px 24px rgba(0,0,0,.15);padding:12px;width:220px}
+.time-picker-popup.open{display:block}
+.tp-cols{display:flex;gap:8px}
+.tp-col{flex:1;display:flex;flex-direction:column;gap:2px}
+.tp-col-label{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:var(--muted);text-align:center;margin-bottom:4px}
+.tp-scroll{max-height:160px;overflow-y:auto;scrollbar-width:thin}
+.tp-item{padding:6px 8px;border-radius:6px;text-align:center;cursor:pointer;font-size:13px;font-weight:500;color:var(--text);transition:background .1s}
+.tp-item:hover{background:#eff6ff;color:var(--accent)}
+.tp-item.selected{background:var(--accent);color:#fff;font-weight:700}
+.tp-done{width:100%;margin-top:10px;background:var(--accent);color:#fff;border:none;border-radius:6px;padding:8px;font-family:'Inter',sans-serif;font-size:12px;font-weight:700;cursor:pointer}
+.tp-done:hover{background:var(--accent2)}
+.time-warning{display:none;padding:7px 10px;border-radius:6px;font-size:11px;font-weight:600;margin-top:6px}
+.net-line{font-size:11px;color:var(--muted);margin-top:6px}
+.net-line b{color:var(--accent)}
+/* REVENUE STRIP */
+.rev-strip{background:var(--navy);border-radius:6px;padding:9px 14px;display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+.rs-label{font-size:10px;text-transform:uppercase;letter-spacing:.8px;color:rgba(255,255,255,.45)}
+.rs-val{font-size:18px;font-weight:700;color:#fff}
+.divider{height:1px;background:var(--border);margin:12px 0}
+/* ASSETS */
+.asset-block{background:var(--light);border:1px solid var(--border);border-radius:7px;padding:12px;margin-bottom:8px}
+.asset-block-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+.asset-block-title{font-size:11px;font-weight:700;color:var(--accent);text-transform:uppercase;letter-spacing:.5px}
+.asset-remove{background:none;border:1px solid var(--border);color:var(--muted);border-radius:5px;padding:3px 9px;font-size:11px;cursor:pointer;font-family:'Inter',sans-serif}
+.asset-remove:hover{border-color:var(--red);color:var(--red)}
+.size-toggle-row{display:flex;gap:5px;flex-wrap:wrap;margin-top:4px}
+.size-pill{padding:4px 11px;border:1px solid var(--border);border-radius:14px;font-size:12px;font-weight:600;color:var(--muted);cursor:pointer;user-select:none;background:#fff;transition:all .1s}
+.size-pill.on{background:var(--accent);border-color:var(--accent);color:#fff}
+.size-warn{font-size:10px;color:var(--red);display:none;margin-top:3px}
+.btn-add-asset{display:inline-flex;align-items:center;gap:5px;margin-top:2px;padding:6px 12px;border:1.5px dashed var(--border);border-radius:6px;background:transparent;color:var(--muted);font-size:12px;font-weight:600;cursor:pointer;font-family:'Inter',sans-serif}
+.btn-add-asset:hover{border-color:var(--accent);color:var(--accent)}
+/* JOB TABLE */
+.job-table{width:100%;border-collapse:collapse;font-size:13px}
+.job-table th{font-size:10px;font-weight:600;text-transform:uppercase;letter-spacing:.7px;color:var(--muted);padding:8px 10px;text-align:left;border-bottom:1px solid var(--border);background:var(--light)}
+.job-table td{padding:9px 10px;border-bottom:1px solid var(--border);vertical-align:top}
+.job-table tr:last-child td{border-bottom:none}
+.job-table tr:hover td{background:#f8fafc}
+.job-num{font-weight:600;color:var(--accent);font-size:12px;white-space:nowrap}
+.job-name{font-weight:500}
+.job-meta{font-size:11px;color:var(--muted);margin-top:2px}
+.rev-val{font-weight:700;color:var(--green);white-space:nowrap}
+.tag{display:inline-block;font-size:10px;font-weight:600;padding:1px 7px;border-radius:10px;background:#eff6ff;color:var(--accent);margin-right:3px;margin-bottom:2px}
+.status-unsaved{display:inline-flex;align-items:center;gap:5px;font-size:11px;font-weight:600;color:var(--amber)}
+.status-saved{display:inline-flex;align-items:center;gap:5px;font-size:11px;font-weight:600;color:var(--green)}
+.sdot-a{width:7px;height:7px;border-radius:50%;background:var(--amber)}
+.sdot-g{width:7px;height:7px;border-radius:50%;background:var(--green)}
+.btn-sm{background:none;border:1px solid var(--border);color:var(--muted);border-radius:5px;padding:5px 10px;font-size:11px;cursor:pointer;font-family:'Inter',sans-serif}
+.btn-sm:hover{border-color:var(--accent);color:var(--accent)}
+.btn-sm.del:hover{border-color:var(--red);color:var(--red)}
+.btn-add{width:100%;border:none;background:var(--accent);color:#fff;border-radius:6px;padding:11px;font-family:'Inter',sans-serif;font-size:13px;font-weight:600;cursor:pointer;transition:background .12s;box-shadow:0 2px 6px rgba(37,99,235,.25)}
+.btn-add:hover{background:var(--accent2)}
+.btn-save{width:100%;background:var(--green);color:#fff;border:none;border-radius:6px;padding:12px;font-family:'Inter',sans-serif;font-size:14px;font-weight:600;cursor:pointer;transition:background .12s;margin-top:2px}
+.btn-save:hover:not(:disabled){background:#15803d}
+.btn-save:disabled{background:var(--muted);cursor:not-allowed}
+.save-note{font-size:11px;color:var(--muted);text-align:center;margin-top:6px}
+/* TIMELINE */
+.tl-card{background:var(--card);border-radius:8px;box-shadow:0 1px 3px rgba(0,0,0,.07);border:1px solid var(--border);margin-bottom:12px;overflow:hidden}
+.tl-head{display:flex;align-items:center;justify-content:space-between;padding:12px 16px;border-bottom:1px solid var(--border);flex-wrap:wrap;gap:8px}
+.tl-title-row{display:flex;align-items:center;gap:8px}
+.tl-dot{width:8px;height:8px;border-radius:50%;background:var(--accent)}
+.tl-title{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:1px}
+.tl-body{padding:14px 16px}
+.tl-axis{display:flex;justify-content:space-between;font-size:10px;color:var(--muted);margin-bottom:4px}
+.tl-bar-wrap{position:relative}
+.tl-bar{display:flex;height:26px;border-radius:6px;overflow:visible;border:1px solid var(--border)}
+.tl-bar>.tl-seg:first-child{border-top-left-radius:5px;border-bottom-left-radius:5px}
+.tl-bar>.tl-seg:last-child{border-top-right-radius:5px;border-bottom-right-radius:5px}
+.tl-seg{height:100%;display:flex;align-items:center;justify-content:center;overflow:visible;position:relative}
+.tl-seg span{font-size:10px;font-weight:700;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:0 3px}
+.tl-tooltip{display:none;position:absolute;bottom:calc(100% + 6px);left:50%;transform:translateX(-50%);background:#0f172a;color:#fff;font-size:11px;font-weight:500;line-height:1.5;padding:6px 10px;border-radius:6px;white-space:nowrap;z-index:30;box-shadow:0 4px 12px rgba(0,0,0,.3);text-align:center;pointer-events:none}
+.tl-tooltip::after{content:'';position:absolute;top:100%;left:50%;transform:translateX(-50%);border:5px solid transparent;border-top-color:#0f172a}
+.tl-seg:hover .tl-tooltip,.tl-break-overlay:hover .tl-tooltip{display:block}
+.gap-seg{background:#e2e8f0}
+.future-seg{background:repeating-linear-gradient(45deg,#f1f5f9,#f1f5f9 4px,#e2e8f0 4px,#e2e8f0 8px)}
+.tl-break-overlay{position:absolute;top:0;height:26px;border-radius:3px;display:flex;align-items:center;justify-content:center;box-shadow:0 1px 3px rgba(0,0,0,.3);z-index:5;cursor:default}
+.tl-break-overlay span{font-size:9px;font-weight:800;color:#fff}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.6}}
+.tl-legend{display:flex;gap:12px;margin-top:8px;flex-wrap:wrap}
+.tl-leg{display:flex;align-items:center;gap:4px;font-size:10px;color:var(--muted)}
+.tl-leg-dot{width:8px;height:8px;border-radius:2px;flex-shrink:0}
+.tl-pills{display:flex;gap:6px;margin-top:10px;flex-wrap:wrap}
+.tl-pill{display:flex;align-items:center;gap:5px;font-size:11px;font-weight:600;color:var(--text);background:var(--light);border:1px solid var(--border);border-radius:12px;padding:3px 10px}
+.tl-pill-dot{width:7px;height:7px;border-radius:50%;flex-shrink:0}
+.tl-empty{font-size:12px;color:var(--muted);text-align:center;padding:12px}
+.loading{position:fixed;inset:0;background:rgba(255,255,255,.7);display:none;align-items:center;justify-content:center;z-index:999;font-size:14px;font-weight:600;color:var(--accent)}
 </style>
 </head>
 <body>
 
-<div class="loading" id="loading">Saving to sheet…</div>
-<div class="toast" id="toast"></div>
+<div class="loading" id="loading">Saving…</div>
 
-<nav class="nav">
-  <div class="nav-left">
-    <div class="nav-logo-box">DP</div>
-    <div class="nav-title">Heat Press Production Tracker</div>
+<div class="header">
+  <div class="header-left">
+    <div class="dp-badge">DP</div>
+    <div class="header-title">Heat Press Production Tracker</div>
   </div>
-  <div class="nav-right">
-    <div class="nav-field">
-      <span class="nav-label">Operator:</span>
-      <select class="nav-select" id="sel-op"><option value="">— Select —</option></select>
+  <div class="header-right">
+    <div class="header-field">
+      <label>Operator:</label>
+      <select class="header-select" id="hOperator" onchange="updateSummary()"><option value="">— Select Operator —</option></select>
     </div>
-    <div class="nav-field">
-      <span class="nav-label">Machine:</span>
-      <select class="nav-select" id="sel-mac"><option value="">— Select —</option></select>
+    <div class="header-field">
+      <label>Machine:</label>
+      <select class="header-select" id="hMachine" onchange="updateSummary()"><option value="">— Select Machine —</option></select>
     </div>
-    <div class="nav-date" id="nav-date"></div>
+    <div class="header-date" id="hDate">—</div>
   </div>
-</nav>
+</div>
 
 <div class="main">
-  <div class="entry-card">
-    <div class="section-label">Quick job entry</div>
-    <div class="g2" style="margin-bottom:1rem">
-      <div class="f"><label>Job number</label><input type="text" id="job-num" placeholder="e.g. 559355"/></div>
-      <div class="f"><label>Job name / description</label><input type="text" id="job-name" placeholder="e.g. Nike — Fall Drop"/></div>
-    </div>
-    <div class="time-row">
-      <div class="f"><label>Start time</label><input type="time" id="st" oninput="calcTime()"/></div>
-      <div class="f"><label>End time</label><input type="time" id="et" oninput="calcTime()"/></div>
-      <div class="f"><label>Gross time</label><div class="av neutral" id="gross">—</div></div>
-      <div class="f"><label>Net prod. time</label><div class="av" id="net">—</div></div>
-    </div>
-    <div class="breaks-inline">
-      <span class="breaks-inline-label">Breaks this session:</span>
-      <div class="brk" id="brk-m" onclick="togBreak('m',10)"><div class="dot"></div>10 min morning</div>
-      <div class="brk" id="brk-l" onclick="togBreak('l',30)"><div class="dot"></div>30 min lunch</div>
-      <div class="brk" id="brk-a" onclick="togBreak('a',10)"><div class="dot"></div>10 min afternoon</div>
-      <div class="brk-sum" id="brk-sum">No breaks selected.</div>
-    </div>
-    <div class="f" style="margin-bottom:1rem">
-      <label>Notes (optional)</label>
-      <textarea id="notes" placeholder="Any notes for this job — issues, special instructions, etc."></textarea>
-    </div>
-    <div class="hdiv"></div>
-    <div style="margin-bottom:.6rem">
-      <div class="assets-header">
-        <span>Placement</span><span>Sizes worked on</span><span>Qty</span><span>Unit price</span><span>Total</span><span></span>
+  <div id="alertBox" class="alert"></div>
+
+  <!-- SCORECARD — WEEK -->
+  <div style="font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:1px;color:var(--muted);margin-bottom:6px;">This Week</div>
+  <div class="summary-row" style="margin-bottom:8px;">
+    <div class="sum-card highlight"><div class="sum-label">Jobs</div><div class="sum-val" id="wJobs">0</div></div>
+    <div class="sum-card highlight"><div class="sum-label">Pieces</div><div class="sum-val" id="wPcs">0</div></div>
+    <div class="sum-card highlight"><div class="sum-label">Pcs / Hr</div><div class="sum-val" id="wPcsHr">—</div></div>
+    <div class="sum-card highlight"><div class="sum-label">Revenue</div><div class="sum-val" id="wRev">$0</div></div>
+  </div>
+
+  <!-- SCORECARD — TODAY -->
+  <div style="font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:1px;color:var(--muted);margin-bottom:6px;">Today</div>
+  <div class="summary-row">
+    <div class="sum-card highlight"><div class="sum-label">Jobs</div><div class="sum-val" id="sJobs">0</div></div>
+    <div class="sum-card highlight"><div class="sum-label">Pieces</div><div class="sum-val" id="sPcs">0</div><div id="sPcsSub" style="font-size:10px;color:rgba(255,255,255,.5);margin-top:3px;"></div></div>
+    <div class="sum-card highlight"><div class="sum-label">Pcs / Hr</div><div class="sum-val" id="sPcsHr">—</div></div>
+    <div class="sum-card highlight"><div class="sum-label">Revenue</div><div class="sum-val" id="sRev">$0</div></div>
+  </div>
+
+  <!-- TIMELINE -->
+  <div class="tl-card" id="timelineCard">
+    <div class="tl-head">
+      <div class="tl-title-row">
+        <div class="tl-dot"></div>
+        <div class="tl-title">Today's Shift Timeline</div>
+        <div id="tlShiftWindow" style="font-size:12px;font-weight:600;color:var(--muted);margin-left:8px;">8:00 AM - 5:00 PM</div>
       </div>
-      <div id="assets-wrap"></div>
+      <div style="display:flex;align-items:center;gap:8px;">
+        <div id="onBreakPill" style="display:none;align-items:center;gap:8px;background:#fff7ed;border:1.5px solid #fdba74;border-radius:6px;padding:5px 12px;">
+          <span style="font-size:11px;font-weight:800;color:#ea580c;">ON BREAK</span>
+          <span id="onBreakPillDetail" style="font-size:11px;color:#9a3412;font-weight:600;">—</span>
+          <span id="onBreakPillTimer" style="font-size:13px;font-weight:800;color:#ea580c;">0:00</span>
+        </div>
+        <button onclick="handleBreakBtn()" id="logBreakBtn" style="background:#f59e0b;color:#fff;border:none;border-radius:6px;padding:5px 12px;font-family:'Inter',sans-serif;font-size:11px;font-weight:700;cursor:pointer;white-space:nowrap;">Log Break</button>
+      </div>
     </div>
-    <button class="add-asset-btn" onclick="addAsset()">+ add asset</button>
-    <div><button class="add-job-btn" onclick="addJob()">Add Job</button></div>
+    <div class="tl-body"><div id="tlContent"></div></div>
   </div>
 
-  <div class="stats-row">
-    <div class="stat"><div class="stat-label">Jobs added</div><div class="stat-val" id="s-jobs">0</div></div>
-    <div class="stat"><div class="stat-label">Total pieces</div><div class="stat-val" id="s-pcs">0</div></div>
-    <div class="stat"><div class="stat-label">Total revenue</div><div class="stat-val" id="s-rev">$0.00</div></div>
-    <div class="stat"><div class="stat-label">Avg per piece</div><div class="stat-val" id="s-avg">$0.00</div></div>
-  </div>
+  <!-- JOB ENTRY -->
+  <div class="section">
+    <div class="section-head"><div class="section-dot"></div><div class="section-title">Quick Job Entry</div></div>
+    <div class="section-body">
+      <div class="row c2">
+        <div class="fg"><label>Job Number <span class="req">*</span></label><input type="text" id="fJobNum" placeholder="e.g. 559355" /></div>
+        <div class="fg"><label>Job Name <span class="req">*</span></label><input type="text" id="fJobName" placeholder="e.g. Nike — Fall Drop" /></div>
+      </div>
 
-  <div class="job-list-card" id="job-list-card" style="display:none">
-    <div class="section-label">Today's job list</div>
-    <div class="jl-header">
-      <span>Job #</span><span>Description</span><span>Placements</span>
-      <span>Pieces</span><span>Revenue</span><span>Net time</span><span>Status</span><span></span>
+      <!-- TIME -->
+      <div class="row c2">
+        <div class="fg">
+          <label>Start Time <span class="req">*</span></label>
+          <div class="time-picker-wrap">
+            <div class="time-picker-display" id="startTimeDisplay" onclick="toggleTimePicker('start')">
+              <span class="tp-val" id="startTimeVal" style="color:var(--muted);">-- : -- --</span>
+              <span class="tp-icon">▾</span>
+            </div>
+            <div class="time-picker-popup" id="startTimePicker">
+              <div class="tp-cols">
+                <div class="tp-col"><div class="tp-col-label">Hr</div><div class="tp-scroll" id="startHrScroll"></div></div>
+                <div class="tp-col"><div class="tp-col-label">Min</div><div class="tp-scroll" id="startMinScroll"></div></div>
+                <div class="tp-col"><div class="tp-col-label">AM/PM</div><div class="tp-scroll" id="startApScroll"></div></div>
+              </div>
+              <button class="tp-done" onclick="closeTimePicker('start')">Done</button>
+            </div>
+          </div>
+        </div>
+        <div class="fg">
+          <label>Stop Time <span class="req">*</span></label>
+          <div class="time-picker-wrap">
+            <div class="time-picker-display" id="stopTimeDisplay" onclick="toggleTimePicker('stop')">
+              <span class="tp-val" id="stopTimeVal" style="color:var(--muted);">-- : -- --</span>
+              <span class="tp-icon">▾</span>
+            </div>
+            <div class="time-picker-popup" id="stopTimePicker">
+              <div class="tp-cols">
+                <div class="tp-col"><div class="tp-col-label">Hr</div><div class="tp-scroll" id="stopHrScroll"></div></div>
+                <div class="tp-col"><div class="tp-col-label">Min</div><div class="tp-scroll" id="stopMinScroll"></div></div>
+                <div class="tp-col"><div class="tp-col-label">AM/PM</div><div class="tp-scroll" id="stopApScroll"></div></div>
+              </div>
+              <button class="tp-done" onclick="closeTimePicker('stop')">Done</button>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="time-warning" id="timeWarning"></div>
+      <div class="net-line" id="netLine"></div>
+
+      <!-- hidden time inputs -->
+      <input type="hidden" id="fSH"><input type="hidden" id="fSM"><input type="hidden" id="fSAP" value="AM">
+      <input type="hidden" id="fEH"><input type="hidden" id="fEM"><input type="hidden" id="fEAP" value="AM">
+
+      <div class="fg" style="margin-bottom:10px;">
+        <label>Notes (optional)</label>
+        <textarea id="fNotes" placeholder="Any notes for this job — issues, special instructions, etc."></textarea>
+      </div>
+
+      <div class="divider"></div>
+
+      <!-- ASSETS -->
+      <div class="fg" style="margin-bottom:8px;"><label>Assets (placements) <span class="req">*</span></label></div>
+      <div id="assetsWrap"></div>
+      <button class="btn-add-asset" onclick="addAsset()">+ add asset</button>
+
+      <!-- REVENUE -->
+      <div class="rev-strip" style="margin-top:12px;">
+        <div class="rs-label">Job Total Revenue</div>
+        <div class="rs-val" id="revDisplay">$0.00</div>
+      </div>
+
+      <button class="btn-add" onclick="addJob()">Add Job</button>
     </div>
-    <div id="job-list-body"></div>
   </div>
 
-  <div class="save-bar" id="save-bar" style="display:none">
-    <div class="save-bar-left"><div class="save-dot"></div><span id="save-bar-text">0 jobs ready to save</span></div>
-    <button class="save-all-btn" id="save-all-btn" onclick="saveAll()">Save All to Sheet</button>
+  <!-- JOB LOG -->
+  <div class="section">
+    <div class="section-head"><div class="section-dot"></div><div class="section-title">Today's Job List</div></div>
+    <div class="section-body" style="padding:0 0 0 0;">
+      <table class="job-table">
+        <thead><tr><th>Job #</th><th>Description</th><th>Placements</th><th>Pcs</th><th>Revenue</th><th>Net</th><th>Status</th><th></th></tr></thead>
+        <tbody id="jobTableBody"><tr><td colspan="8" style="text-align:center;color:var(--muted);padding:18px;">No jobs added yet.</td></tr></tbody>
+      </table>
+    </div>
+  </div>
+
+  <button class="btn-save" id="saveBtn" onclick="saveAll()">Save All Jobs</button>
+  <div class="save-note">Auto-saves every 30 min · saves on tab close</div>
+</div>
+
+<!-- BREAK PICKER MODAL -->
+<div id="breakPickerModal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:200;align-items:center;justify-content:center;">
+  <div style="background:#fff;border-radius:12px;padding:24px;width:90%;max-width:360px;box-shadow:0 16px 48px rgba(0,0,0,.2);">
+    <div style="font-size:15px;font-weight:700;margin-bottom:4px;">Log a Break</div>
+    <div style="font-size:12px;color:var(--muted);margin-bottom:16px;">Select the break you're taking. Each break can only be logged once per day.</div>
+    <div id="breakOptions" style="display:flex;flex-direction:column;gap:8px;margin-bottom:16px;"></div>
+    <button onclick="closeBreakPicker()" style="width:100%;background:none;border:1.5px solid var(--border);border-radius:7px;padding:9px;font-family:'Inter',sans-serif;font-size:13px;font-weight:600;cursor:pointer;color:var(--muted);">Cancel</button>
   </div>
 </div>
 
 <script>
-var SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbyE7ZuDHls46-t1vKhjsgR2xNIYm3x6rT1MX9cnag6xuZhG8wqpHd1BOuq159niaGhw/exec';
-var breaks={m:false,l:false,a:false};
-var bMins={m:10,l:30,a:10};
-var ac=0;
-var jobs=[];
-var sizes=['XS','S','M','L','XL','2XL','3XL','N/A'];
-var placements=[];
-var operators=[];
-var machines=[];
+var SCRIPT_URL='https://script.google.com/macros/s/AKfycbyE7ZuDHls46-t1vKhjsgR2xNIYm3x6rT1MX9cnag6xuZhG8wqpHd1BOuq159niaGhw/exec';
+var DAILY_TARGET=400;
+var SIZES=['XS','S','M','L','XL','2XL','3XL','N/A'];
 
-document.getElementById('nav-date').textContent=new Date().toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric',year:'numeric'});
+var jobs=[];              // unsaved staged jobs
+var assetSeq=0;
+var configOperators=[], configMachines=[], configPlacements=[], shiftSchedule={};
 
+var HOURS=['1','2','3','4','5','6','7','8','9','10','11','12'];
+var MINS=['00','05','10','15','20','25','30','35','40','45','50','55'];
+var AMPM=['AM','PM'];
+var tpState={ start:{h:'',m:'',ap:'AM'}, stop:{h:'',m:'',ap:'AM'} };
+
+document.getElementById('hDate').textContent=new Date().toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric',year:'numeric'});
+
+// ═══ CONFIG ═══
 function loadConfig(){
   fetch(SCRIPT_URL+'?action=getConfig')
     .then(function(r){return r.json()})
     .then(function(d){
-      operators=d.operators||[];
-      machines=d.machines||[];
-      placements=d.placements||[];
-      var opSel=document.getElementById('sel-op');
-      operators.forEach(function(o){var opt=document.createElement('option');opt.value=o;opt.textContent=o;opSel.appendChild(opt);});
-      var macSel=document.getElementById('sel-mac');
-      machines.forEach(function(m){var opt=document.createElement('option');opt.value=m;opt.textContent=m;macSel.appendChild(opt);});
-      addAsset();
-    }).catch(function(){
-      // fallback defaults
-      placements=['Left chest','Right chest','Back','Sleeve','Cap front','Neck label','Left sleeve','Right sleeve','Hem'];
-      addAsset();
+      configOperators=d.operators||[];
+      configMachines=d.machines||[];
+      configPlacements=d.placements||[];
+      shiftSchedule=d.shiftSchedule||{};
+      fillSelect('hOperator',configOperators);
+      fillSelect('hMachine',configMachines);
+      renderTimeline();
+    })
+    .catch(function(){
+      configPlacements=['Left chest','Right chest','Back','Sleeve','Cap front','Neck label','Left sleeve','Right sleeve','Hem'];
+      renderTimeline();
     });
 }
-
-function togBreak(k){breaks[k]=!breaks[k];document.getElementById('brk-'+k).classList.toggle('on',breaks[k]);calcTime();}
-function totalBrk(){return Object.keys(breaks).reduce(function(s,k){return s+(breaks[k]?bMins[k]:0)},0)}
-function fmtM(m){var h=Math.floor(m/60),mn=m%60;return h>0?h+'h '+mn+'m':mn+'m'}
-
-function calcTime(){
-  var s=document.getElementById('st').value,e=document.getElementById('et').value;
-  var gEl=document.getElementById('gross'),nEl=document.getElementById('net'),sEl=document.getElementById('brk-sum');
-  if(!s||!e){gEl.textContent='—';nEl.textContent='—';sEl.textContent='No breaks selected.';return}
-  var sh=+s.split(':')[0],sm=+s.split(':')[1],eh=+e.split(':')[0],em=+e.split(':')[1];
-  var gross=(eh*60+em)-(sh*60+sm);
-  if(gross<=0){gEl.textContent='Check times';nEl.textContent='—';return}
-  var brk=totalBrk(),net=Math.max(0,gross-brk);
-  gEl.textContent=fmtM(gross);nEl.textContent=fmtM(net);
-  sEl.innerHTML=brk>0?'Breaks deducted: <b>'+brk+' min</b> — net time: <b>'+fmtM(net)+'</b>':'No breaks selected.';
+function fillSelect(id,arr){
+  var sel=document.getElementById(id);
+  arr.forEach(function(v){var o=document.createElement('option');o.value=v;o.textContent=v;sel.appendChild(o);});
 }
 
+// ═══ TIME PICKER ═══
+function initTimePickers(){
+  ['start','stop'].forEach(function(which){
+    var hrs=document.getElementById(which+'HrScroll');
+    var mins=document.getElementById(which+'MinScroll');
+    var aps=document.getElementById(which+'ApScroll');
+    if(!hrs)return;
+    hrs.innerHTML=HOURS.map(function(h){return '<div class="tp-item" onclick="selectTp(\''+which+'\',\'h\',\''+h+'\')">'+h+'</div>'}).join('');
+    mins.innerHTML=MINS.map(function(m){return '<div class="tp-item" onclick="selectTp(\''+which+'\',\'m\',\''+m+'\')">'+m+'</div>'}).join('');
+    aps.innerHTML=AMPM.map(function(a){return '<div class="tp-item" onclick="selectTp(\''+which+'\',\'ap\',\''+a+'\')">'+a+'</div>'}).join('');
+  });
+}
+function selectTp(which,field,val){
+  tpState[which][field]=val;
+  if(field==='h'){
+    var h=parseInt(val);
+    var smartAp=(h>=6&&h<=11)?'AM':'PM';
+    tpState[which].ap=smartAp;
+    var apScroll=document.getElementById(which+'ApScroll');
+    if(apScroll)apScroll.querySelectorAll('.tp-item').forEach(function(el){el.classList.toggle('selected',el.textContent.trim()===smartAp);});
+  }
+  var scrollIds={h:which+'HrScroll',m:which+'MinScroll',ap:which+'ApScroll'};
+  var scroll=document.getElementById(scrollIds[field]);
+  if(scroll)scroll.querySelectorAll('.tp-item').forEach(function(el){el.classList.toggle('selected',el.textContent.trim()===val);});
+  updateTimeDisplay(which);
+  if(field!=='ap'||tpState[which].h)checkTimesSanity();
+  updateNetLine();
+}
+function checkTimesSanity(){
+  var s=tpState['start'],e=tpState['stop'];
+  if(!s.h||!s.m||!e.h||!e.m)return;
+  var startM=toMins(s.h,s.m,s.ap),stopM=toMins(e.h,e.m,e.ap);
+  if(startM===null||stopM===null)return;
+  var elapsed=stopM-startM;
+  var warnEl=document.getElementById('timeWarning');
+  if(!warnEl)return;
+  if(elapsed<0){warnEl.style.display='block';warnEl.textContent='Stop time is before start time — did you mix up AM/PM?';warnEl.style.background='#fee2e2';warnEl.style.color='var(--red)';}
+  else if(elapsed>12*60){warnEl.style.display='block';warnEl.textContent='Shift showing '+Math.floor(elapsed/60)+'h '+(elapsed%60)+'m — did you mix up AM/PM?';warnEl.style.background='#fef3c7';warnEl.style.color='var(--amber)';}
+  else{warnEl.style.display='none';}
+}
+function updateTimeDisplay(which){
+  var s=tpState[which];
+  var display=document.getElementById(which+'TimeVal');
+  if(s.h&&s.m){
+    display.textContent=s.h+':'+s.m+' '+s.ap;
+    display.style.color='var(--text)';
+    document.getElementById(which==='start'?'fSH':'fEH').value=s.h;
+    document.getElementById(which==='start'?'fSM':'fEM').value=s.m;
+    document.getElementById(which==='start'?'fSAP':'fEAP').value=s.ap;
+  }else{
+    display.textContent='-- : -- --';
+    display.style.color='var(--muted)';
+  }
+}
+function toggleTimePicker(which){
+  var popup=document.getElementById(which+'TimePicker');
+  var display=document.getElementById(which+'TimeDisplay');
+  var isOpen=popup.classList.contains('open');
+  document.querySelectorAll('.time-picker-popup').forEach(function(p){p.classList.remove('open')});
+  document.querySelectorAll('.time-picker-display').forEach(function(d){d.classList.remove('active')});
+  if(!isOpen){popup.classList.add('open');display.classList.add('active');}
+}
+function closeTimePicker(which){
+  document.getElementById(which+'TimePicker').classList.remove('open');
+  document.getElementById(which+'TimeDisplay').classList.remove('active');
+}
+document.addEventListener('click',function(e){
+  if(!e.target.closest('.time-picker-wrap')){
+    document.querySelectorAll('.time-picker-popup').forEach(function(p){p.classList.remove('open')});
+    document.querySelectorAll('.time-picker-display').forEach(function(d){d.classList.remove('active')});
+  }
+});
+function resetTimePickers(){
+  ['start','stop'].forEach(function(which){
+    tpState[which]={h:'',m:'',ap:'AM'};
+    updateTimeDisplay(which);
+    ['Hr','Min','Ap'].forEach(function(col){
+      var scroll=document.getElementById(which+col+'Scroll');
+      if(scroll)scroll.querySelectorAll('.tp-item').forEach(function(el){el.classList.remove('selected')});
+    });
+  });
+  ['fSH','fSM','fEH','fEM'].forEach(function(id){var el=document.getElementById(id);if(el)el.value='';});
+  document.getElementById('fSAP').value='AM';
+  document.getElementById('fEAP').value='AM';
+  document.getElementById('netLine').textContent='';
+  document.getElementById('timeWarning').style.display='none';
+}
+function updateNetLine(){
+  var s=tpState['start'],e=tpState['stop'];
+  var el=document.getElementById('netLine');
+  if(!s.h||!s.m||!e.h||!e.m){el.textContent='';return;}
+  var startM=toMins(s.h,s.m,s.ap),stopM=toMins(e.h,e.m,e.ap);
+  if(startM===null||stopM===null||stopM<=startM){el.textContent='';return;}
+  var gross=stopM-startM;
+  var brk=getJobBreakDeduction(startM,stopM);
+  var net=Math.max(0,gross-brk);
+  el.innerHTML=brk>0?'Gross: <b>'+fmtMin(gross)+'</b> · breaks in window: <b>-'+brk+'m</b> · net: <b>'+fmtMin(net)+'</b>':'Gross / net production: <b>'+fmtMin(gross)+'</b>';
+}
+
+// ═══ ASSETS ═══
 function addAsset(){
-  ac++;
-  var id='a'+ac;
+  assetSeq++;
+  var id='as'+assetSeq;
+  var pOpts=(configPlacements.length?configPlacements:['Left chest','Right chest','Back','Sleeve','Cap front','Neck label']).map(function(p){return '<option>'+p+'</option>'}).join('');
+  var sPills=SIZES.map(function(s){return '<div class="size-pill" onclick="togSize(this)">'+s+'</div>'}).join('');
   var div=document.createElement('div');
-  div.className='asset-row';div.id=id;
-  var pOpts=(placements.length?placements:['Left chest','Right chest','Back','Sleeve','Cap front','Neck label','Left sleeve','Right sleeve','Hem']).map(function(p){return'<option>'+p+'</option>'}).join('');
-  var sPills=sizes.map(function(s){return'<div class="sp" onclick="togSize(this)">'+s+'</div>'}).join('');
+  div.className='asset-block';div.id=id;
   div.innerHTML=
-    '<div class="f"><select class="ap"><option value="">Placement</option>'+pOpts+'</select></div>'+
-    '<div class="size-cell"><div class="srow">'+sPills+'</div><div class="no-size-warn">Select a size</div></div>'+
-    '<div class="f"><input type="number" class="aq" min="0" placeholder="0" oninput="calcA(\''+id+'\')"/></div>'+
-    '<div class="f"><input type="number" class="app2" min="0" step="0.01" placeholder="0.00" oninput="calcA(\''+id+'\')"/></div>'+
-    '<div class="f"><div class="av at">$0.00</div></div>'+
-    '<div class="rm-row"><button onclick="rmAsset(\''+id+'\')" title="Remove">✕</button></div>';
-  document.getElementById('assets-wrap').appendChild(div);
+    '<div class="asset-block-head"><span class="asset-block-title">Asset '+assetSeq+'</span><button class="asset-remove" onclick="removeAsset(\''+id+'\')">Remove</button></div>'+
+    '<div class="row c3">'+
+      '<div class="fg"><label>Placement <span class="req">*</span></label><select class="asPlacement"><option value="">— Select —</option>'+pOpts+'</select></div>'+
+      '<div class="fg"><label>Qty <span class="req">*</span></label><input type="number" class="asQty" min="0" placeholder="0" oninput="calcRevenue()"/></div>'+
+      '<div class="fg"><label>Unit Price ($) <span class="req">*</span></label><input type="number" class="asPrice" min="0" step="0.01" placeholder="0.00" oninput="calcRevenue()"/></div>'+
+    '</div>'+
+    '<div class="fg"><label>Sizes Worked On <span class="req">*</span></label><div class="size-toggle-row">'+sPills+'</div><div class="size-warn">Select at least one size.</div></div>';
+  document.getElementById('assetsWrap').appendChild(div);
+}
+function removeAsset(id){var el=document.getElementById(id);if(el)el.remove();calcRevenue();}
+function togSize(el){el.classList.toggle('on');}
+function resetAssets(){document.getElementById('assetsWrap').innerHTML='';assetSeq=0;addAsset();}
+function getAssets(){
+  var out=[];
+  document.querySelectorAll('.asset-block').forEach(function(b){
+    var pl=b.querySelector('.asPlacement').value;
+    var qty=parseFloat(b.querySelector('.asQty').value)||0;
+    var ppu=parseFloat(b.querySelector('.asPrice').value)||0;
+    var szs=[].slice.call(b.querySelectorAll('.size-pill.on')).map(function(s){return s.textContent});
+    out.push({el:b,placement:pl,qty:qty,unitPrice:ppu,sizes:szs,rev:qty*ppu});
+  });
+  return out;
+}
+function calcRevenue(){
+  var total=getAssets().reduce(function(s,a){return s+a.rev},0);
+  document.getElementById('revDisplay').textContent='$'+total.toFixed(2);
 }
 
-function rmAsset(id){var el=document.getElementById(id);if(el)el.remove();}
-function togSize(el){el.classList.toggle('on')}
-function calcA(id){
-  var c=document.getElementById(id);if(!c)return;
-  var q=parseFloat(c.querySelector('.aq').value)||0,p=parseFloat(c.querySelector('.app2').value)||0;
-  c.querySelector('.at').textContent='$'+(q*p).toFixed(2);
+// ═══ BREAK SYSTEM ═══
+var BREAK_KEY='hp_breaks_used_';
+var BREAK_LOG_KEY='hp_break_log_';
+var ACTIVE_BREAK_KEY='hp_active_break_';
+var BREAK_DEFS=[
+  {id:'brk1',label:'10 min morning break',time:'9:00 AM',duration:10},
+  {id:'brk2',label:'30 min lunch',time:'11:30 AM',duration:30},
+  {id:'brk3',label:'10 min afternoon break',time:'1:30 PM',duration:10}
+];
+function todayKey(){return new Date().toISOString().slice(0,10);}
+function getBreaksUsed(){return JSON.parse(localStorage.getItem(BREAK_KEY+todayKey())||'{}');}
+function saveBreaksUsed(u){localStorage.setItem(BREAK_KEY+todayKey(),JSON.stringify(u));}
+function getBreakLog(){return JSON.parse(localStorage.getItem(BREAK_LOG_KEY+todayKey())||'[]');}
+function saveBreakLog(l){localStorage.setItem(BREAK_LOG_KEY+todayKey(),JSON.stringify(l));}
+function getActiveBreak(){return JSON.parse(localStorage.getItem(ACTIVE_BREAK_KEY+todayKey())||'null');}
+function saveActiveBreak(b){if(b)localStorage.setItem(ACTIVE_BREAK_KEY+todayKey(),JSON.stringify(b));else localStorage.removeItem(ACTIVE_BREAK_KEY+todayKey());}
+function handleBreakBtn(){var a=getActiveBreak();if(a)endBreak();else showBreakPicker();}
+function showBreakPicker(){
+  var used=getBreaksUsed();
+  var opts=document.getElementById('breakOptions');
+  opts.innerHTML=BREAK_DEFS.map(function(b){
+    var isUsed=used[b.id];
+    return '<button onclick="'+(isUsed?'':'logBreak(\''+b.id+'\')')+'" style="width:100%;padding:11px 14px;border-radius:8px;border:1.5px solid '+(isUsed?'var(--border)':'#f59e0b')+';background:'+(isUsed?'var(--light)':'#fffbeb')+';color:'+(isUsed?'var(--muted)':'#92400e')+';font-family:\'Inter\',sans-serif;font-size:13px;font-weight:600;cursor:'+(isUsed?'not-allowed':'pointer')+';text-align:left;display:flex;justify-content:space-between;align-items:center;"><span>'+b.label+'</span><span style="font-size:11px;">'+(isUsed?'Already used':b.duration+' min')+'</span></button>';
+  }).join('');
+  document.getElementById('breakPickerModal').style.display='flex';
 }
+function closeBreakPicker(){document.getElementById('breakPickerModal').style.display='none';}
+var breakTick=null;
+function updateBreakBtn(){
+  var active=getActiveBreak();
+  var btn=document.getElementById('logBreakBtn');
+  var pill=document.getElementById('onBreakPill');
+  if(active){
+    if(btn){btn.textContent="I'M BACK";btn.style.background='#dc2626';}
+    if(pill){pill.style.display='flex';var d=document.getElementById('onBreakPillDetail');if(d)d.textContent=active.label+' · left '+active.startTime;startBreakTick();}
+  }else{
+    if(btn){btn.textContent='Log Break';btn.style.background='#f59e0b';}
+    if(pill)pill.style.display='none';
+    stopBreakTick();
+  }
+}
+function startBreakTick(){stopBreakTick();updateBreakTimer();breakTick=setInterval(updateBreakTimer,1000);}
+function stopBreakTick(){if(breakTick){clearInterval(breakTick);breakTick=null;}}
+function updateBreakTimer(){
+  var active=getActiveBreak();var t=document.getElementById('onBreakPillTimer');
+  if(!active){stopBreakTick();return;}
+  var sec=Math.floor((Date.now()-active.startedAt)/1000);
+  if(t)t.textContent=Math.floor(sec/60)+':'+(sec%60).toString().padStart(2,'0');
+}
+function logBreak(brkId){
+  var used=getBreaksUsed();
+  if(used[brkId]){closeBreakPicker();return;}
+  var def=BREAK_DEFS.find(function(b){return b.id===brkId});
+  var now=new Date();var startMins=now.getHours()*60+now.getMinutes();
+  var active={id:brkId,label:def.label,expectedDuration:def.duration,startTime:fmt12(startMins),startMins:startMins,startedAt:Date.now(),date:todayKey()};
+  saveActiveBreak(active);
+  used[brkId]=true;saveBreaksUsed(used);
+  closeBreakPicker();updateBreakBtn();renderTimeline();updateSummary();
+  showAlert("You've earned it! "+def.label+" started at "+fmt12(startMins)+".",'ok');
+}
+function getBreakColor(actual,expected){
+  var over=actual-expected;
+  if(over<=3)return '#f59e0b';
+  if(over<=7)return '#f97316';
+  return '#dc2626';
+}
+function endBreak(){
+  var active=getActiveBreak();if(!active)return;
+  var now=new Date();var endMins=now.getHours()*60+now.getMinutes();
+  var actual=Math.max(endMins-active.startMins,1);
+  var over=actual-active.expectedDuration;
+  var color=getBreakColor(actual,active.expectedDuration);
+  var entry={id:active.id,label:active.label,duration:actual,expectedDuration:active.expectedDuration,over:over,color:color,startTime:active.startTime,stopTime:fmt12(endMins),startMins:active.startMins,endMins:endMins,date:todayKey()};
+  var log=getBreakLog();log.push(entry);saveBreakLog(log);
+  saveActiveBreak(null);updateBreakBtn();renderTimeline();updateSummary();
+  var msg;
+  if(over<=3)msg="Welcome back! Let's get it!";
+  else if(over<=7)msg="Almost on time! Just "+over+"min over.";
+  else msg="Hey, "+over+"min over today — let's make it up!";
+  showAlert(msg,'ok');
+}
+function getJobBreakDeduction(startMins,stopMins){
+  return getBreakLog().reduce(function(t,b){return (b.startMins>=startMins&&b.startMins<stopMins)?t+b.duration:t;},0);
+}
+
+// ═══ TIME HELPERS ═══
+function toMins(hr,min,ap){
+  var h=parseInt(hr),m=parseInt(min);
+  if(isNaN(h)||isNaN(m))return null;
+  if(ap==='PM'&&h!==12)h+=12;
+  if(ap==='AM'&&h===12)h=0;
+  return h*60+m;
+}
+function fmt12(m){var h=Math.floor(m/60),mn=m%60,ap='AM';if(h>=12){ap='PM';if(h>12)h-=12;}if(h===0)h=12;return h+':'+mn.toString().padStart(2,'0')+' '+ap;}
+function fmtMin(m){if(!m||m<=0)return '0m';var h=Math.floor(m/60),mn=m%60;return h>0?h+'h '+mn+'m':mn+'m';}
+function parseTimeStr(str){if(!str)return null;var m=String(str).match(/^(\d+):(\d+)\s*(AM|PM)$/i);if(!m)return null;var h=parseInt(m[1]),mn=parseInt(m[2]),ap=m[3].toUpperCase();if(ap==='PM'&&h!==12)h+=12;if(ap==='AM'&&h===12)h=0;return h*60+mn;}
+function parseShiftTime(str){if(!str)return null;var m=String(str).trim().match(/^(\d+):?(\d*)\s*(AM|PM)?$/i);if(!m)return null;var h=parseInt(m[1]),mn=m[2]?parseInt(m[2]):0,ap=(m[3]||'').toUpperCase();if(ap==='PM'&&h!==12)h+=12;if(ap==='AM'&&h===12)h=0;return h*60+mn;}
+function getTodayShift(){
+  var days=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+  var dayName=days[new Date().getDay()];
+  var sched=shiftSchedule[dayName];
+  if(sched&&sched.start!=null&&sched.end!=null)return {start:sched.start,end:sched.end};
+  return {start:8*60,end:17*60};
+}
+
+// ═══ ADD JOB ═══
+function v(id){return document.getElementById(id)?document.getElementById(id).value:'';}
+function err(id){var el=document.getElementById(id);if(el)el.classList.add('err');}
+function ok(id){var el=document.getElementById(id);if(el)el.classList.remove('err');}
 
 function addJob(){
-  var op=document.getElementById('sel-op').value;
-  var mac=document.getElementById('sel-mac').value;
-  var jn=document.getElementById('job-num').value.trim();
-  var jname=document.getElementById('job-name').value.trim();
-  var st=document.getElementById('st').value;
-  var et=document.getElementById('et').value;
-  var notes=document.getElementById('notes').value.trim();
-  var arows=document.querySelectorAll('.asset-row');
+  var op=v('hOperator'),mac=v('hMachine');
+  var jn=v('fJobNum').trim(),jname=v('fJobName').trim();
+  var sh=v('fSH'),sm=v('fSM'),sap=v('fSAP'),eh=v('fEH'),em=v('fEM'),eap=v('fEAP');
+  var notes=v('fNotes').trim();
   var valid=true;
-  if(!op){document.getElementById('sel-op').style.border='1px solid var(--red)';valid=false;}else document.getElementById('sel-op').style.border='';
-  if(!mac){document.getElementById('sel-mac').style.border='1px solid var(--red)';valid=false;}else document.getElementById('sel-mac').style.border='';
-  ['job-num','job-name','st','et'].forEach(function(fid){
-    var el=document.getElementById(fid);
-    if(!el.value.trim()){el.classList.add('err');valid=false;}else el.classList.remove('err');
+
+  if(!op){document.getElementById('hOperator').classList.add('err');valid=false;}else ok('hOperator');
+  if(!mac){document.getElementById('hMachine').classList.add('err');valid=false;}else ok('hMachine');
+  jn?ok('fJobNum'):(err('fJobNum'),valid=false);
+  jname?ok('fJobName'):(err('fJobName'),valid=false);
+  if(!sh||!sm){document.getElementById('startTimeDisplay').style.borderColor='var(--red)';valid=false;}else document.getElementById('startTimeDisplay').style.borderColor='';
+  if(!eh||!em){document.getElementById('stopTimeDisplay').style.borderColor='var(--red)';valid=false;}else document.getElementById('stopTimeDisplay').style.borderColor='';
+
+  var assets=getAssets();
+  if(assets.length===0){showAlert('Add at least one asset.','bad');return;}
+  assets.forEach(function(a){
+    var plSel=a.el.querySelector('.asPlacement'),qtyIn=a.el.querySelector('.asQty'),priceIn=a.el.querySelector('.asPrice'),warn=a.el.querySelector('.size-warn');
+    if(!a.placement){plSel.classList.add('err');valid=false;}else plSel.classList.remove('err');
+    if(!a.qty){qtyIn.classList.add('err');valid=false;}else qtyIn.classList.remove('err');
+    if(!priceIn.value){priceIn.classList.add('err');valid=false;}else priceIn.classList.remove('err');
+    if(a.sizes.length===0){warn.style.display='block';valid=false;}else warn.style.display='none';
   });
-  if(arows.length===0){alert('Add at least one asset.');return;}
-  arows.forEach(function(row){
-    var pl=row.querySelector('.ap').value,qty=row.querySelector('.aq').value,ppu=row.querySelector('.app2').value;
-    var szs=row.querySelectorAll('.sp.on'),warn=row.querySelector('.no-size-warn');
-    if(!pl){row.querySelector('.ap').classList.add('err');valid=false;}else row.querySelector('.ap').classList.remove('err');
-    if(!qty){row.querySelector('.aq').classList.add('err');valid=false;}else row.querySelector('.aq').classList.remove('err');
-    if(!ppu){row.querySelector('.app2').classList.add('err');valid=false;}else row.querySelector('.app2').classList.remove('err');
-    if(szs.length===0){warn.style.display='block';valid=false;}else warn.style.display='none';
+  if(!valid){showAlert('Fill in all required fields.','bad');return;}
+
+  var startMins=toMins(sh,sm,sap),stopMins=toMins(eh,em,eap);
+  if(stopMins<=startMins){showAlert('Stop time must be after start time.','bad');return;}
+  var gross=stopMins-startMins;
+  var breakDeduct=getJobBreakDeduction(startMins,stopMins);
+  var netMins=Math.max(0,gross-breakDeduct);
+
+  var assetData=assets.map(function(a){return {placement:a.placement,sizes:a.sizes,qty:a.qty,unitPrice:a.unitPrice,assetRevenue:parseFloat(a.rev.toFixed(2))};});
+  var totQty=assets.reduce(function(s,a){return s+a.qty},0);
+  var totRev=assets.reduce(function(s,a){return s+a.rev},0);
+
+  jobs.push({
+    id:Date.now(),operator:op,machine:mac,jobNum:jn,jobName:jname,
+    startTime:fmt12(startMins),stopTime:fmt12(stopMins),startMins:startMins,stopMins:stopMins,
+    grossMins:gross,breakMins:breakDeduct,netMins:netMins,notes:notes,
+    assets:assetData,totQty:totQty,totRev:parseFloat(totRev.toFixed(2)),saved:false
   });
-  if(!valid)return;
-  var sh=+st.split(':')[0],sm=+st.split(':')[1],eh=+et.split(':')[0],em=+et.split(':')[1];
-  var grossMins=(eh*60+em)-(sh*60+sm);
-  var breakMins=totalBrk();
-  var netMins=Math.max(0,grossMins-breakMins);
-  var assets=[],totQty=0,totRev=0;
-  arows.forEach(function(row){
-    var qty=parseFloat(row.querySelector('.aq').value)||0,ppu=parseFloat(row.querySelector('.app2').value)||0;
-    var pl=row.querySelector('.ap').value;
-    var szs=[].slice.call(row.querySelectorAll('.sp.on')).map(function(s){return s.textContent});
-    totQty+=qty;totRev+=qty*ppu;
-    assets.push({placement:pl,sizes:szs,qty:qty,unitPrice:ppu,assetRevenue:parseFloat((qty*ppu).toFixed(2))});
-  });
-  var job={id:Date.now(),operator:op,machine:mac,jobNum:jn,jobName:jname,startTime:st,endTime:et,grossMins:grossMins,breakMins:breakMins,netMins:netMins,notes:notes,assets:assets,totQty:totQty,totRev:totRev,totalRevenue:parseFloat(totRev.toFixed(2)),saved:false};
-  jobs.push(job);
-  updateStats();renderList();resetForm();
+  saveStaging();
+  renderTable();updateSummary();renderTimeline();resetForm();
+  showAlert('Job added to list.','ok');
 }
 
-function updateStats(){
-  var totP=jobs.reduce(function(s,j){return s+j.totQty},0);
-  var totR=jobs.reduce(function(s,j){return s+j.totRev},0);
-  document.getElementById('s-jobs').textContent=jobs.length;
-  document.getElementById('s-pcs').textContent=totP;
-  document.getElementById('s-rev').textContent='$'+totR.toFixed(2);
-  document.getElementById('s-avg').textContent=totP>0?'$'+(totR/totP).toFixed(2):'$0.00';
+function resetForm(){
+  ['fJobNum','fJobName','fNotes'].forEach(function(id){var el=document.getElementById(id);if(el){el.value='';el.classList.remove('err');}});
+  resetTimePickers();resetAssets();
+  document.getElementById('revDisplay').textContent='$0.00';
 }
 
-function renderList(){
-  var card=document.getElementById('job-list-card'),bar=document.getElementById('save-bar');
-  if(jobs.length===0){card.style.display='none';bar.style.display='none';return;}
-  card.style.display='block';bar.style.display='flex';
-  var unsaved=jobs.filter(function(j){return!j.saved}).length;
-  document.getElementById('save-bar-text').textContent=unsaved+' job'+(unsaved!==1?'s':'')+' ready to save';
-  document.getElementById('save-all-btn').disabled=unsaved===0;
-  var html=jobs.map(function(j){
-    var tags=j.assets.map(function(a){return'<span class="tag">'+a.placement+'</span>'}).join('');
-    var statusHtml=j.saved
-      ?'<div class="status-saved"><div class="status-dot-green"></div>Saved</div>'
-      :'<div class="status-unsaved"><div class="status-dot-amber"></div>Unsaved</div>';
-    var actionsHtml=j.saved?'':'<button class="edit-btn" onclick="editJob('+j.id+')">Edit</button><button class="del-btn" onclick="delJob('+j.id+')">✕</button>';
-    return'<div class="jl-row"><div class="jl-jobnum">'+j.jobNum+'</div><div class="jl-name">'+j.jobName+'</div><div>'+tags+'</div><div class="jl-pcs">'+j.totQty+'</div><div class="jl-rev">$'+j.totRev.toFixed(2)+'</div><div class="jl-time">'+fmtM(j.netMins)+'</div>'+statusHtml+'<div class="jl-actions">'+actionsHtml+'</div></div>';
+// ═══ STAGING PERSISTENCE ═══
+function saveStaging(){sessionStorage.setItem('hp_staging',JSON.stringify(jobs));}
+function loadStaging(){jobs=JSON.parse(sessionStorage.getItem('hp_staging')||'[]');}
+
+// ═══ JOB TABLE ═══
+function renderTable(){
+  var tb=document.getElementById('jobTableBody');
+  if(jobs.length===0){tb.innerHTML='<tr><td colspan="8" style="text-align:center;color:var(--muted);padding:18px;">No jobs added yet.</td></tr>';return;}
+  tb.innerHTML=jobs.map(function(j){
+    var tags=j.assets.map(function(a){return '<span class="tag">'+a.placement+'</span>'}).join('');
+    var status=j.saved?'<span class="status-saved"><span class="sdot-g"></span>Saved</span>':'<span class="status-unsaved"><span class="sdot-a"></span>Unsaved</span>';
+    var actions=j.saved?'':'<button class="btn-sm" onclick="editJob('+j.id+')">Edit</button> <button class="btn-sm del" onclick="delJob('+j.id+')">✕</button>';
+    return '<tr>'+
+      '<td><span class="job-num">'+j.jobNum+'</span></td>'+
+      '<td><span class="job-name">'+j.jobName+'</span><div class="job-meta">'+j.machine.split('(')[0].trim()+' · '+j.startTime+' → '+j.stopTime+'</div></td>'+
+      '<td>'+tags+'</td>'+
+      '<td>'+j.totQty+'</td>'+
+      '<td><span class="rev-val">$'+j.totRev.toFixed(2)+'</span></td>'+
+      '<td>'+fmtMin(j.netMins)+'</td>'+
+      '<td>'+status+'</td>'+
+      '<td style="white-space:nowrap;">'+actions+'</td>'+
+    '</tr>';
   }).join('');
-  document.getElementById('job-list-body').innerHTML=html;
+  var unsaved=jobs.filter(function(j){return !j.saved}).length;
+  document.getElementById('saveBtn').disabled=unsaved===0;
+  document.getElementById('saveBtn').textContent=unsaved>0?'Save All Jobs ('+unsaved+')':'All Saved';
 }
 
-function delJob(id){jobs=jobs.filter(function(j){return j.id!==id});updateStats();renderList();}
-
+function delJob(id){jobs=jobs.filter(function(j){return j.id!==id});saveStaging();renderTable();updateSummary();renderTimeline();}
 function editJob(id){
   var j=jobs.find(function(x){return x.id===id});if(!j)return;
-  jobs=jobs.filter(function(x){return x.id!==id});
-  document.getElementById('job-num').value=j.jobNum;
-  document.getElementById('job-name').value=j.jobName;
-  document.getElementById('st').value=j.startTime;
-  document.getElementById('et').value=j.endTime;
-  document.getElementById('notes').value=j.notes||'';
-  document.getElementById('sel-op').value=j.operator;
-  document.getElementById('sel-mac').value=j.machine;
-  document.getElementById('assets-wrap').innerHTML='';ac=0;
+  jobs=jobs.filter(function(x){return x.id!==id});saveStaging();
+  document.getElementById('hOperator').value=j.operator;
+  document.getElementById('hMachine').value=j.machine;
+  document.getElementById('fJobNum').value=j.jobNum;
+  document.getElementById('fJobName').value=j.jobName;
+  document.getElementById('fNotes').value=j.notes||'';
+  // restore time pickers
+  var sd=fmt12parts(j.startMins),ed=fmt12parts(j.stopMins);
+  tpState.start={h:sd.h,m:sd.m,ap:sd.ap};tpState.stop={h:ed.h,m:ed.m,ap:ed.ap};
+  updateTimeDisplay('start');updateTimeDisplay('stop');
+  ['start','stop'].forEach(function(which){
+    ['Hr','Min','Ap'].forEach(function(col){
+      var scroll=document.getElementById(which+col+'Scroll');
+      if(scroll)scroll.querySelectorAll('.tp-item').forEach(function(el){
+        var val=col==='Hr'?tpState[which].h:col==='Min'?tpState[which].m:tpState[which].ap;
+        el.classList.toggle('selected',el.textContent.trim()===val);
+      });
+    });
+  });
+  // restore assets
+  document.getElementById('assetsWrap').innerHTML='';assetSeq=0;
   j.assets.forEach(function(a){
     addAsset();
-    var row=document.getElementById('a'+ac);
-    row.querySelector('.ap').value=a.placement;
-    row.querySelector('.aq').value=a.qty;
-    row.querySelector('.app2').value=a.unitPrice;
-    calcA('a'+ac);
-    row.querySelectorAll('.sp').forEach(function(pill){if(a.sizes.indexOf(pill.textContent)>-1)pill.classList.add('on');});
+    var block=document.getElementById('as'+assetSeq);
+    block.querySelector('.asPlacement').value=a.placement;
+    block.querySelector('.asQty').value=a.qty;
+    block.querySelector('.asPrice').value=a.unitPrice;
+    block.querySelectorAll('.size-pill').forEach(function(p){if(a.sizes.indexOf(p.textContent)>-1)p.classList.add('on');});
   });
-  calcTime();updateStats();renderList();
-  document.getElementById('entry-card').scrollIntoView({behavior:'smooth'});
+  calcRevenue();updateNetLine();renderTable();updateSummary();renderTimeline();
+  window.scrollTo({top:0,behavior:'smooth'});
 }
+function fmt12parts(mins){var h=Math.floor(mins/60),m=mins%60,ap='AM';if(h>=12){ap='PM';if(h>12)h-=12;}if(h===0)h=12;return {h:String(h),m:m.toString().padStart(2,'0'),ap:ap};}
 
-function saveAll(){
-  var unsaved=jobs.filter(function(j){return!j.saved});
-  if(unsaved.length===0)return;
-  document.getElementById('loading').style.display='flex';
-  fetch(SCRIPT_URL,{method:'POST',body:JSON.stringify({action:'saveLogs',jobs:unsaved})})
+// ═══ SAVE ALL + AUTO-SAVE ═══
+function pushUnsaved(isAuto){
+  var unsaved=jobs.filter(function(j){return !j.saved});
+  if(unsaved.length===0){if(!isAuto)showAlert('No jobs to save.','bad');return;}
+  if(!isAuto)document.getElementById('loading').style.display='flex';
+  // attach today's break log to the first job so the dashboard can read it (dashboard de-dupes)
+  var breakLog=getBreakLog();
+  var payload=unsaved.map(function(j,i){return Object.assign({},j,{breakLog:i===0?breakLog:[]});});
+  fetch(SCRIPT_URL,{method:'POST',body:JSON.stringify({action:'saveLogs',jobs:payload})})
     .then(function(r){return r.json()})
     .then(function(d){
       document.getElementById('loading').style.display='none';
       if(d.status==='ok'){
         jobs.forEach(function(j){j.saved=true;});
-        renderList();showToast('All jobs saved to sheet!');
-      } else {showToast('Error saving — try again.');}
-    }).catch(function(){
-      document.getElementById('loading').style.display='none';
-      showToast('Network error — check connection.');
-    });
+        saveStaging();renderTable();
+        if(isAuto)setAutoSaveStamp();else showAlert('All jobs saved to sheet!','ok');
+      }else{if(!isAuto)showAlert('Error saving — try again.','bad');}
+    })
+    .catch(function(){document.getElementById('loading').style.display='none';if(!isAuto)showAlert('Network error — check connection.','bad');});
+}
+function saveAll(){pushUnsaved(false);}
+function startAutoSave(){setInterval(autoSaveTick,30*60*1000);}
+function autoSaveTick(){if(jobs.filter(function(j){return !j.saved}).length>0)pushUnsaved(true);}
+function setAutoSaveStamp(){
+  var note=document.querySelector('.save-note');
+  if(note)note.textContent='Auto-saved '+new Date().toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'})+' · saves every 30 min';
+}
+window.addEventListener('beforeunload',function(){
+  var unsaved=jobs.filter(function(j){return !j.saved});
+  if(unsaved.length===0)return;
+  var breakLog=getBreakLog();
+  var payload=unsaved.map(function(j,i){return Object.assign({},j,{breakLog:i===0?breakLog:[]});});
+  navigator.sendBeacon(SCRIPT_URL,JSON.stringify({action:'saveLogs',jobs:payload}));
+});
+
+// ═══ SCORECARD ═══
+function getWeekStart(){var d=new Date();var day=d.getDay();var diff=day===0?6:day-1;d.setDate(d.getDate()-diff);d.setHours(0,0,0,0);return d;}
+function updateSummary(){
+  var op=v('hOperator');
+  // Today = staged jobs for this operator (saved + unsaved) — same-day session
+  var todayJobs=jobs.filter(function(j){return !op||j.operator===op;});
+  var tJobs=todayJobs.length;
+  var tPcs=todayJobs.reduce(function(s,j){return s+j.totQty},0);
+  var tRev=todayJobs.reduce(function(s,j){return s+j.totRev},0);
+  var tNet=todayJobs.reduce(function(s,j){return s+j.netMins},0);
+  var tPhr=tNet>0?(tPcs/(tNet/60)).toFixed(1):'—';
+  setTxt('sJobs',tJobs);setTxt('sPcs',tPcs);setTxt('sPcsHr',tPhr);setTxt('sRev','$'+tRev.toFixed(2));
+  var sub=document.getElementById('sPcsSub');
+  if(sub){var pct=Math.round(tPcs/DAILY_TARGET*100);sub.textContent=tPcs+' / '+DAILY_TARGET+' target ('+pct+'%)';}
+  // Week (this session only — persistent week data lives in the sheet/dashboard)
+  setTxt('wJobs',tJobs);setTxt('wPcs',tPcs);setTxt('wPcsHr',tPhr);setTxt('wRev','$'+tRev.toFixed(2));
+}
+function setTxt(id,val){var el=document.getElementById(id);if(el)el.textContent=val;}
+
+// ═══ TIMELINE ═══
+function renderTimeline(){
+  var el=document.getElementById('tlContent');if(!el)return;
+  var op=v('hOperator');
+  var prodJobs=jobs.filter(function(j){return !op||j.operator===op;});
+  var breakLog=getBreakLog();
+  var activeBrk=getActiveBreak();
+  var shift=getTodayShift();
+  var shiftStart=shift.start,shiftEnd=shift.end;
+  var now=new Date();var nowMins=now.getHours()*60+now.getMinutes();
+  var clampedNow=Math.min(Math.max(nowMins,shiftStart),shiftEnd);
+
+  var blocks=prodJobs.map(function(j){
+    return {start:(j.startMins!=null&&j.startMins!=='')?parseInt(j.startMins):parseTimeStr(j.startTime),
+            end:(j.stopMins!=null&&j.stopMins!=='')?parseInt(j.stopMins):parseTimeStr(j.stopTime),
+            label:j.jobNum};
+  }).filter(function(b){return b.start!=null&&b.end!=null&&!isNaN(b.start)&&!isNaN(b.end)&&b.end>b.start;})
+    .sort(function(a,b){return a.start-b.start;});
+
+  var axisStart=shiftStart,axisEnd=shiftEnd;
+  blocks.forEach(function(b){if(b.start<axisStart)axisStart=b.start;if(b.end>axisEnd)axisEnd=b.end;});
+  breakLog.forEach(function(b){if(b.startMins<axisStart)axisStart=b.startMins;if(b.endMins>axisEnd)axisEnd=b.endMins;});
+  if(activeBrk&&activeBrk.startMins<axisStart)axisStart=activeBrk.startMins;
+
+  var span=axisEnd-axisStart;
+  if(span<=0){el.innerHTML='<div class="tl-empty">Shift window not set.</div>';return;}
+  var wpct=function(m){return (m/span*100).toFixed(3);};
+
+  // bottom layer: jobs + gaps (no changeover in heat press)
+  var segs='';var cursor=axisStart;
+  blocks.forEach(function(blk,i){
+    if(blk.start>cursor){segs+='<div class="tl-seg gap-seg" style="width:'+wpct(blk.start-cursor)+'%;"><div class="tl-tooltip">Gap<br>'+fmt12(cursor)+' → '+fmt12(blk.start)+'<br>'+fmtMin(blk.start-cursor)+'</div></div>';cursor=blk.start;}
+    var isLast=i===blocks.length-1;
+    segs+='<div class="tl-seg" style="width:'+wpct(blk.end-blk.start)+'%;background:#2563eb;'+(!isLast?'border-right:3px solid #0f172a;':'')+'"><span>'+blk.label+'</span><div class="tl-tooltip">Job '+blk.label+'<br>Started '+fmt12(blk.start)+' → Finished '+fmt12(blk.end)+'<br>'+fmtMin(blk.end-blk.start)+' production</div></div>';
+    cursor=blk.end;
+  });
+  if(clampedNow>cursor){segs+='<div class="tl-seg gap-seg" style="width:'+wpct(clampedNow-cursor)+'%;"><div class="tl-tooltip">Gap<br>'+fmt12(cursor)+' → '+fmt12(clampedNow)+'<br>'+fmtMin(clampedNow-cursor)+'</div></div>';cursor=clampedNow;}
+  if(axisEnd>cursor){segs+='<div class="tl-seg future-seg" style="width:'+wpct(axisEnd-cursor)+'%;"><div class="tl-tooltip">Rest of shift<br>'+fmt12(cursor)+' → '+fmt12(axisEnd)+'</div></div>';}
+
+  // top layer: breaks
+  var breakOverlay='';
+  breakLog.forEach(function(b){
+    var left=(b.startMins-axisStart)/span*100;
+    var width=Math.max((b.endMins-b.startMins)/span*100,1.2);
+    var bColor=b.color||'#f59e0b';
+    var overNote=(b.over&&b.over>3)?'<br>'+b.over+'min over':'';
+    breakOverlay+='<div class="tl-break-overlay" style="left:'+left.toFixed(3)+'%;width:'+width.toFixed(3)+'%;background:'+bColor+';"><span>B</span><div class="tl-tooltip">'+b.label+'<br>'+b.startTime+' → '+b.stopTime+' ('+b.duration+'min)'+overNote+'</div></div>';
+  });
+  if(activeBrk){
+    var left=(activeBrk.startMins-axisStart)/span*100;
+    var width=Math.max((clampedNow-activeBrk.startMins)/span*100,1.2);
+    var elapsed=Math.round((Date.now()-activeBrk.startedAt)/60000);
+    breakOverlay+='<div class="tl-break-overlay" style="left:'+left.toFixed(3)+'%;width:'+width.toFixed(3)+'%;background:#f59e0b;animation:pulse 1.5s infinite;"><span>B '+elapsed+'m</span><div class="tl-tooltip">'+activeBrk.label+'<br>On break now · started '+activeBrk.startTime+'</div></div>';
+  }
+
+  var step=span>240?60:30;
+  var axisLabels='';
+  for(var m=axisStart;m<=axisEnd;m+=step){axisLabels+='<span>'+fmt12(m)+'</span>';}
+
+  var legend=blocks.map(function(b){return '<div class="tl-leg"><div class="tl-leg-dot" style="background:#2563eb;"></div>'+b.label+' - '+fmtMin(b.end-b.start)+'</div>';}).join('');
+  legend+='<div class="tl-leg"><div class="tl-leg-dot" style="background:#e2e8f0;border:1px solid #cbd5e1;"></div>Gap</div>';
+  if(breakLog.length||activeBrk)legend+='<div class="tl-leg"><div class="tl-leg-dot" style="background:#f59e0b;"></div>Break</div>';
+
+  var totalProd=blocks.reduce(function(a,b){return a+(b.end-b.start)},0);
+  var pills='<div class="tl-pill"><div class="tl-pill-dot" style="background:var(--accent);"></div>Production: '+fmtMin(totalProd)+'</div>';
+  var sortedBreaks=breakLog.slice().sort(function(a,b){return a.startMins-b.startMins;});
+  sortedBreaks.forEach(function(b){
+    var overNote=(b.over&&b.over>3)?' · '+b.over+'m over':'';
+    pills+='<div class="tl-pill" style="border-color:#fcd34d;"><div class="tl-pill-dot" style="background:'+(b.color||'#f59e0b')+';"></div>'+b.label+': '+b.startTime+' - '+b.stopTime+' ('+b.duration+'min'+overNote+')</div>';
+  });
+  if(activeBrk){var e2=Math.round((Date.now()-activeBrk.startedAt)/60000);pills+='<div class="tl-pill" style="border-color:#fcd34d;"><div class="tl-pill-dot" style="background:#f59e0b;"></div>'+activeBrk.label+': '+activeBrk.startTime+' - now ('+e2+'min, ongoing)</div>';}
+
+  var swEl=document.getElementById('tlShiftWindow');
+  if(swEl)swEl.textContent=fmt12(shiftStart)+' - '+fmt12(shiftEnd);
+
+  el.innerHTML='<div class="tl-axis">'+axisLabels+'</div>'+
+    '<div class="tl-bar-wrap"><div class="tl-bar">'+segs+'</div>'+breakOverlay+'</div>'+
+    '<div class="tl-legend">'+legend+'</div>'+
+    '<div class="tl-pills">'+pills+'</div>';
 }
 
-function showToast(msg){
-  var t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');
-  setTimeout(function(){t.classList.remove('show');},3000);
+// ═══ MISC ═══
+function showAlert(msg,type){
+  var el=document.getElementById('alertBox');
+  el.textContent=msg;el.className='alert show '+type;
+  clearTimeout(el._t);
+  el._t=setTimeout(function(){el.className='alert';},5000);
+  window.scrollTo({top:0,behavior:'smooth'});
 }
 
-function resetForm(){
-  document.getElementById('job-num').value='';
-  document.getElementById('job-name').value='';
-  document.getElementById('st').value='';
-  document.getElementById('et').value='';
-  document.getElementById('notes').value='';
-  document.getElementById('gross').textContent='—';
-  document.getElementById('net').textContent='—';
-  document.getElementById('brk-sum').textContent='No breaks selected.';
-  breaks={m:false,l:false,a:false};
-  ['m','l','a'].forEach(function(k){document.getElementById('brk-'+k).classList.remove('on')});
-  document.getElementById('assets-wrap').innerHTML='';ac=0;
-  addAsset();
-}
-
+// ═══ INIT ═══
+initTimePickers();
+loadStaging();
 loadConfig();
+addAsset();
+renderTable();
+updateSummary();
+updateBreakBtn();
+renderTimeline();
+startAutoSave();
+setInterval(renderTimeline,60000);
 </script>
 </body>
 </html>
