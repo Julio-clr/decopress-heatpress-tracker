@@ -168,11 +168,12 @@ body{font-family:'Inter',sans-serif;background:var(--bg);color:var(--text);min-h
 <div class="main">
   <!-- MAIN VIEW -->
   <div id="mainView">
-    <div class="cards-row">
+    <div class="cards-row" style="grid-template-columns:repeat(5,1fr);">
       <div class="card dark"><div class="c-label">Total Jobs</div><div class="c-val" id="kJobs">—</div><div class="c-sub" id="kJobsSub"></div></div>
       <div class="card dark"><div class="c-label">Total Pieces</div><div class="c-val" id="kPcs">—</div><div class="c-sub" id="kPcsSub"></div></div>
       <div class="card dark"><div class="c-label">Total Revenue</div><div class="c-val" id="kRev">—</div><div class="c-sub" id="kRevSub"></div></div>
       <div class="card"><div class="c-label">Avg Pcs / Hr</div><div class="c-val" id="kPhr">—</div><div class="c-sub">net production time</div></div>
+      <div class="card"><div class="c-label">Total Damages</div><div class="c-val" id="kDmg" style="color:var(--red);">—</div><div class="c-sub" id="kDmgSub"></div></div>
     </div>
 
     <div class="section">
@@ -275,13 +276,18 @@ function parseTimeStr(str){if(!str)return null;var m=String(str).match(/^(\d+):(
 function uniqueJobKey(r){return r.jobNum+'|'+r.operator+'|'+r.startTime;}
 
 function renderMain(rows){
+  var prodRows=rows.filter(function(r){return (r.action||'prod')!=='misc';});
   var jobMap={};
-  rows.forEach(function(r){var k=uniqueJobKey(r);if(!jobMap[k])jobMap[k]={netMins:Number(r.netMins)};});
+  prodRows.forEach(function(r){var k=uniqueJobKey(r);if(!jobMap[k])jobMap[k]={netMins:Number(r.netMins)};});
   var jobList=Object.keys(jobMap);
-  var totPcs=rows.reduce(function(s,r){return s+Number(r.qty)},0);
-  var totRev=rows.reduce(function(s,r){return s+Number(r.assetRevenue)},0);
+  var totPcs=prodRows.reduce(function(s,r){return s+Number(r.qty)},0);
+  var totRev=prodRows.reduce(function(s,r){return s+Number(r.assetRevenue)},0);
   var totNet=Object.values(jobMap).reduce(function(s,j){return s+j.netMins},0);
   var phr=totNet>0?(totPcs/(totNet/60)).toFixed(1):'—';
+  // damages — sum per unique job (damages stored on first asset row)
+  var dmgMap={};
+  prodRows.forEach(function(r){var k=uniqueJobKey(r);if(dmgMap[k]===undefined)dmgMap[k]=Number(r.damages)||0;});
+  var totDmg=Object.values(dmgMap).reduce(function(s,v){return s+v},0);
   setTxt('kJobs',jobList.length);
   setTxt('kJobsSub',currentPeriod.replace(/([A-Z])/g,' $1').toLowerCase());
   setTxt('kPcs',totPcs.toLocaleString());
@@ -289,21 +295,25 @@ function renderMain(rows){
   setTxt('kRev','$'+totRev.toFixed(2));
   setTxt('kRevSub',totPcs>0?'$'+(totRev/totPcs).toFixed(2)+' avg/pc':'');
   setTxt('kPhr',phr);
+  setTxt('kDmg',totDmg);
+  setTxt('kDmgSub',totPcs>0?(totDmg/totPcs*100).toFixed(2)+'% of pieces':'0% of pieces');
 
   // Operator breakdown
   var singleDay=(currentPeriod==='today'||currentPeriod==='yesterday');
   var opMap={};
   rows.forEach(function(r){
+    var isMisc=(r.action||'prod')==='misc';
     if(!opMap[r.operator])opMap[r.operator]={jobs:{},pcs:0,rev:0,net:{},machines:{},jobObjs:{},breakLog:[]};
     var k=uniqueJobKey(r);
-    opMap[r.operator].jobs[k]=1;
-    opMap[r.operator].net[k]=Number(r.netMins);
-    opMap[r.operator].pcs+=Number(r.qty);
-    opMap[r.operator].rev+=Number(r.assetRevenue);
-    opMap[r.operator].machines[r.machine]=1;
-    // collect job objects for the inline timeline
-    if(!opMap[r.operator].jobObjs[k])opMap[r.operator].jobObjs[k]={jobNum:r.jobNum,startMins:Number(r.startMins),stopMins:Number(r.stopMins)};
-    // collect breaks
+    if(!isMisc){
+      opMap[r.operator].jobs[k]=1;
+      opMap[r.operator].net[k]=Number(r.netMins);
+      opMap[r.operator].pcs+=Number(r.qty);
+      opMap[r.operator].rev+=Number(r.assetRevenue);
+      opMap[r.operator].machines[r.machine]=1;
+    }
+    // timeline objects include misc so they show on the bar
+    if(!opMap[r.operator].jobObjs[k])opMap[r.operator].jobObjs[k]={jobNum:isMisc?'MISC':r.jobNum,startMins:Number(r.startMins),stopMins:Number(r.stopMins),action:isMisc?'misc':'prod',desc:r.notes||''};
     if(r.breakLog){try{var arr=JSON.parse(r.breakLog);if(arr&&arr.length)opMap[r.operator].breakLog=opMap[r.operator].breakLog.concat(arr);}catch(e){}}
   });
   var opKeys=Object.keys(opMap);
@@ -325,7 +335,6 @@ function renderMain(rows){
         '<div class="op-col"><div class="op-col-lbl">Pcs/Hr</div><div class="op-col-val">'+phr2+'</div></div>'+
         '<div class="op-col"><div class="op-col-lbl">Machine</div><div class="op-col-val op-mac">'+macs+'</div></div>'+
       '</div>';
-      // inline timeline only for single-day periods
       if(singleDay){
         var jobArr=Object.values(d.jobObjs);
         var tl=buildTimeline(jobArr,d.breakLog);
@@ -339,9 +348,9 @@ function renderMain(rows){
   // Department Job Log
   renderDeptLog(rows);
 
-  // Machine util
+  // Machine util (prod only)
   var macMap={};
-  rows.forEach(function(r){var k=uniqueJobKey(r);if(!macMap[r.machine])macMap[r.machine]={};macMap[r.machine][k]=1;});
+  prodRows.forEach(function(r){var k=uniqueJobKey(r);if(!macMap[r.machine])macMap[r.machine]={};macMap[r.machine][k]=1;});
   var macKeys=Object.keys(macMap);
   if(macKeys.length===0){document.getElementById('macWrap').innerHTML='<div class="empty">No data.</div>';}
   else{
@@ -352,9 +361,9 @@ function renderMain(rows){
     }).join('');
   }
 
-  // Placement
+  // Placement (prod only, skip blanks)
   var plMap={};
-  rows.forEach(function(r){if(!plMap[r.placement])plMap[r.placement]={pcs:0,rev:0};plMap[r.placement].pcs+=Number(r.qty);plMap[r.placement].rev+=Number(r.assetRevenue);});
+  prodRows.forEach(function(r){if(!r.placement)return;if(!plMap[r.placement])plMap[r.placement]={pcs:0,rev:0};plMap[r.placement].pcs+=Number(r.qty);plMap[r.placement].rev+=Number(r.assetRevenue);});
   var plKeys=Object.keys(plMap);
   if(plKeys.length===0){document.getElementById('plWrap').innerHTML='<div class="empty">No data.</div>';}
   else{
@@ -370,7 +379,7 @@ function renderMain(rows){
 }
 
 function renderEmpty(){
-  ['kJobs','kPcs','kRev','kPhr'].forEach(function(id){setTxt(id,'0')});
+  ['kJobs','kPcs','kRev','kPhr','kDmg'].forEach(function(id){setTxt(id,'0')});
   setTxt('kRev','$0.00');
   document.getElementById('opTableWrap').innerHTML='<div class="empty">No data for this period.</div>';
   document.getElementById('macWrap').innerHTML='<div class="empty">No data.</div>';
@@ -382,17 +391,18 @@ function renderEmpty(){
 function renderDeptLog(rows){
   var wrap=document.getElementById('deptLogWrap');
   if(!rows.length){wrap.innerHTML='<div class="empty">No jobs for this period.</div>';return;}
-  // group rows into jobs
   var jobMap={};
   rows.forEach(function(r){
-    var k=r.jobNum+'|'+r.operator+'|'+r.startTime+'|'+r.date;
-    if(!jobMap[k])jobMap[k]={jobNum:r.jobNum,jobName:r.jobName,operator:r.operator,machine:r.machine,startTime:r.startTime,stopTime:r.endTime,startMins:Number(r.startMins),stopMins:Number(r.stopMins),netMins:Number(r.netMins),breakMins:Number(r.breakMins),date:r.date,notes:r.notes,breakLog:r.breakLog,assets:[],totPcs:0,totRev:0};
-    jobMap[k].assets.push({placement:r.placement,sizes:r.sizes,qty:Number(r.qty),rev:Number(r.assetRevenue)});
-    jobMap[k].totPcs+=Number(r.qty);
-    jobMap[k].totRev+=Number(r.assetRevenue);
+    var isMisc=(r.action||'prod')==='misc';
+    var k=(isMisc?'MISC':r.jobNum)+'|'+r.operator+'|'+r.startTime+'|'+r.date;
+    if(!jobMap[k])jobMap[k]={action:isMisc?'misc':'prod',jobNum:isMisc?'MISC':r.jobNum,jobName:r.jobName,operator:r.operator,machine:r.machine,startTime:r.startTime,stopTime:r.endTime,startMins:Number(r.startMins),stopMins:Number(r.stopMins),netMins:Number(r.netMins),breakMins:Number(r.breakMins),date:r.date,notes:r.notes,breakLog:r.breakLog,damages:Number(r.damages)||0,assets:[],totPcs:0,totRev:0};
+    if(!isMisc){
+      jobMap[k].assets.push({placement:r.placement,sizes:r.sizes,qty:Number(r.qty),rev:Number(r.assetRevenue)});
+      jobMap[k].totPcs+=Number(r.qty);
+      jobMap[k].totRev+=Number(r.assetRevenue);
+    }
   });
   var jobs=Object.values(jobMap);
-  // group by date
   var byDate={};
   jobs.forEach(function(j){if(!byDate[j.date])byDate[j.date]=[];byDate[j.date].push(j);});
   var dateKeys=Object.keys(byDate).sort(function(a,b){return new Date(b)-new Date(a)});
@@ -400,21 +410,28 @@ function renderDeptLog(rows){
   var html='';
   dateKeys.forEach(function(dk){
     var dayJobs=byDate[dk].sort(function(a,b){return a.startMins-b.startMins;});
-    var dJobs=dayJobs.length;
-    var dPcs=dayJobs.reduce(function(s,j){return s+j.totPcs},0);
-    var dRev=dayJobs.reduce(function(s,j){return s+j.totRev},0);
-    var conflicts=detectConflicts(dayJobs);
+    var prodDay=dayJobs.filter(function(j){return j.action!=='misc';});
+    var dJobs=prodDay.length;
+    var dPcs=prodDay.reduce(function(s,j){return s+j.totPcs},0);
+    var dRev=prodDay.reduce(function(s,j){return s+j.totRev},0);
+    var dDmg=prodDay.reduce(function(s,j){return s+j.damages},0);
+    var conflicts=detectConflicts(prodDay);
     var dateStr=new Date(dk).toLocaleDateString('en-US',{weekday:'long',month:'short',day:'numeric'});
-    html+='<div class="dept-day"><div class="dept-day-hdr"><div class="dept-day-title">'+dateStr+'</div><div class="dept-day-stats"><span><b>'+dJobs+'</b> job'+(dJobs!==1?'s':'')+'</span><span><b>'+dPcs+'</b> pcs</span>'+(conflicts.count>0?'<span class="dept-conflict">'+conflicts.count+' time conflict'+(conflicts.count!==1?'s':'')+'</span>':'')+'<span class="rev">$'+dRev.toFixed(2)+'</span></div></div>';
+    html+='<div class="dept-day"><div class="dept-day-hdr"><div class="dept-day-title">'+dateStr+'</div><div class="dept-day-stats"><span><b>'+dJobs+'</b> job'+(dJobs!==1?'s':'')+'</span><span><b>'+dPcs+'</b> pcs</span>'+(dDmg>0?'<span style="color:#dc2626;"><b>'+dDmg+'</b> dmg</span>':'')+(conflicts.count>0?'<span class="dept-conflict">'+conflicts.count+' time conflict'+(conflicts.count!==1?'s':'')+'</span>':'')+'<span class="rev">$'+dRev.toFixed(2)+'</span></div></div>';
     html+='<table class="dept-log-table"><thead><tr><th>Job #</th><th>Operator</th><th>Description</th><th class="num">Pcs</th><th class="num">Pcs/Hr</th><th>Duration</th><th class="num">Revenue</th></tr></thead><tbody>';
     dayJobs.forEach(function(j){
-      var phr=j.netMins>0?(j.totPcs/(j.netMins/60)).toFixed(1):'—';
       var meta=j.machine.split('(')[0].trim()+' · '+j.startTime+'→'+j.stopTime;
+      if(j.action==='misc'){
+        html+='<tr><td><span class="dlog-jobnum" style="color:#0d9488;">MISC</span></td><td><span class="dlog-op">'+j.operator+'</span></td><td><div class="dlog-desc">'+(j.jobName||'Misc production')+'</div><div class="dlog-meta">'+meta+'</div>'+(j.notes?'<div class="dlog-notes">'+j.notes+'</div>':'')+'</td><td class="num" style="color:var(--muted);">—</td><td class="num" style="color:var(--muted);">—</td><td>'+fmtMin(j.netMins)+'</td><td class="num" style="color:var(--muted);">—</td></tr>';
+        return;
+      }
+      var phr=j.netMins>0?(j.totPcs/(j.netMins/60)).toFixed(1):'—';
       var breakStr='';
       if(j.breakLog){try{var arr=JSON.parse(j.breakLog);if(arr&&arr.length){breakStr=' · breaks: '+arr.map(function(b){return b.startTime+'-'+b.stopTime}).join(', ');}}catch(e){}}
       var placements=j.assets.map(function(a){return a.placement}).join(', ');
+      var dmgStr=(j.damages>0)?' · <span style="color:#dc2626;">'+j.damages+' dmg</span>':'';
       var conflictTag=conflicts.jobKeys[j.jobNum+'|'+j.startMins]?'<span class="dlog-conflict-tag">Time Conflict</span>':'';
-      html+='<tr><td><span class="dlog-jobnum">'+j.jobNum+'</span></td><td><span class="dlog-op">'+j.operator+'</span></td><td><div class="dlog-desc">'+(j.jobName||'—')+conflictTag+'</div><div class="dlog-meta">'+placements+' · '+meta+breakStr+'</div>'+(j.notes?'<div class="dlog-notes">'+j.notes+'</div>':'')+'</td><td class="num">'+j.totPcs+'</td><td class="num">'+phr+'</td><td>'+fmtMin(j.netMins)+'</td><td class="num rev-strong">$'+j.totRev.toFixed(2)+'</td></tr>';
+      html+='<tr><td><span class="dlog-jobnum">'+j.jobNum+'</span></td><td><span class="dlog-op">'+j.operator+'</span></td><td><div class="dlog-desc">'+(j.jobName||'—')+conflictTag+'</div><div class="dlog-meta">'+placements+' · '+meta+breakStr+dmgStr+'</div>'+(j.notes?'<div class="dlog-notes">'+j.notes+'</div>':'')+'</td><td class="num">'+j.totPcs+'</td><td class="num">'+phr+'</td><td>'+fmtMin(j.netMins)+'</td><td class="num rev-strong">$'+j.totRev.toFixed(2)+'</td></tr>';
     });
     html+='</tbody></table></div>';
   });
@@ -460,31 +477,33 @@ function renderDetail(op){
   document.getElementById('dLogWrap').innerHTML='<div class="loading-row"><div class="spinner"></div>Loading…</div>';
   fetch(SCRIPT_URL+'?action=getLogs&period='+currentDetailPeriod+'&operator='+encodeURIComponent(op)).then(function(r){return r.json()}).then(function(d){
     var rows=d.rows||[];
-    // group into jobs
+    // group into jobs (prod + misc)
     var jobMap={};
     rows.forEach(function(r){
-      var k=r.jobNum+'|'+r.startTime+'|'+r.date;
-      if(!jobMap[k])jobMap[k]={jobNum:r.jobNum,jobName:r.jobName,machine:r.machine,startTime:r.startTime,stopTime:r.endTime,startMins:Number(r.startMins),stopMins:Number(r.stopMins),netMins:Number(r.netMins),breakMins:Number(r.breakMins),date:r.date,notes:r.notes,breakLog:r.breakLog,assets:[],totPcs:0,totRev:0};
-      jobMap[k].assets.push({placement:r.placement,sizes:r.sizes,qty:Number(r.qty),rev:Number(r.assetRevenue)});
-      jobMap[k].totPcs+=Number(r.qty);
-      jobMap[k].totRev+=Number(r.assetRevenue);
+      var isMisc=(r.action||'prod')==='misc';
+      var k=(isMisc?'MISC':r.jobNum)+'|'+r.startTime+'|'+r.date;
+      if(!jobMap[k])jobMap[k]={action:isMisc?'misc':'prod',jobNum:isMisc?'MISC':r.jobNum,jobName:r.jobName,machine:r.machine,startTime:r.startTime,stopTime:r.endTime,startMins:Number(r.startMins),stopMins:Number(r.stopMins),netMins:Number(r.netMins),breakMins:Number(r.breakMins),date:r.date,notes:r.notes,breakLog:r.breakLog,damages:Number(r.damages)||0,assets:[],totPcs:0,totRev:0,desc:r.notes||''};
+      if(!isMisc){
+        jobMap[k].assets.push({placement:r.placement,sizes:r.sizes,qty:Number(r.qty),rev:Number(r.assetRevenue)});
+        jobMap[k].totPcs+=Number(r.qty);
+        jobMap[k].totRev+=Number(r.assetRevenue);
+      }
     });
     var jobList=Object.values(jobMap);
-    var totPcs=rows.reduce(function(s,r){return s+Number(r.qty)},0);
-    var totRev=rows.reduce(function(s,r){return s+Number(r.assetRevenue)},0);
-    var totNet=jobList.reduce(function(s,j){return s+j.netMins},0);
+    var prodJobs=jobList.filter(function(j){return j.action!=='misc';});
+    var totPcs=prodJobs.reduce(function(s,j){return s+j.totPcs},0);
+    var totRev=prodJobs.reduce(function(s,j){return s+j.totRev},0);
+    var totNet=prodJobs.reduce(function(s,j){return s+j.netMins},0);
     var phr=totNet>0?(totPcs/(totNet/60)).toFixed(1):'—';
-    document.getElementById('dSub').textContent=currentDetailPeriod.replace(/([A-Z])/g,' $1')+' · '+jobList.length+' jobs';
-    setTxt('dJobs',jobList.length);setTxt('dPcs',totPcs.toLocaleString());setTxt('dRev','$'+totRev.toFixed(2));setTxt('dPhr',phr);
+    document.getElementById('dSub').textContent=currentDetailPeriod.replace(/([A-Z])/g,' $1')+' · '+prodJobs.length+' jobs';
+    setTxt('dJobs',prodJobs.length);setTxt('dPcs',totPcs.toLocaleString());setTxt('dRev','$'+totRev.toFixed(2));setTxt('dPhr',phr);
     document.getElementById('dLogTitle').textContent='Job Log — '+currentDetailPeriod.replace(/([A-Z])/g,' $1').toLowerCase();
 
     if(jobList.length===0){document.getElementById('dLogWrap').innerHTML='<div class="empty">No jobs for this period.</div>';return;}
 
-    // group by date
     var byDate={};
     jobList.forEach(function(j){var dk=j.date;if(!byDate[dk])byDate[dk]=[];byDate[dk].push(j);});
     var dateKeys=Object.keys(byDate).sort(function(a,b){return new Date(b)-new Date(a)});
-    // collect break logs per date
     var breaksByDate={};
     jobList.forEach(function(j){
       if(j.breakLog){
@@ -497,13 +516,17 @@ function renderDetail(op){
       var dayJobs=byDate[dk].sort(function(a,b){return a.startMins-b.startMins});
       var dateStr=new Date(dk).toLocaleDateString('en-US',{weekday:'long',month:'short',day:'numeric',year:'numeric'});
       html+='<div class="day-group"><div class="day-header">'+dateStr+'</div>';
-      // timeline for this day
       var tl=buildTimeline(dayJobs,breaksByDate[dk]||[]);
       if(tl)html+=tl;
       dayJobs.forEach(function(j){
+        if(j.action==='misc'){
+          html+='<div class="job-row"><div class="job-top"><div class="job-num2" style="color:#0d9488;">MISC</div><div><div class="job-name2">'+j.jobName+'</div><div class="job-meta2">'+j.machine.split('(')[0].trim()+' · '+j.startTime+' → '+j.stopTime+' · '+fmtMin(j.netMins)+' net</div>'+(j.notes?'<div class="job-notes2">'+j.notes+'</div>':'')+'</div><div class="job-right2"><div class="job-pcs2" style="color:#0d9488;">non-press</div></div></div></div>';
+          return;
+        }
         var assetMeta=j.assets.map(function(a){return a.placement+' · '+a.sizes+' · '+a.qty+' pcs'}).join(' | ');
         var breakStr=j.breakMins>0?' · -'+j.breakMins+'m breaks':'';
-        html+='<div class="job-row"><div class="job-top"><div class="job-num2">'+j.jobNum+'</div><div><div class="job-name2">'+j.jobName+'</div><div class="job-meta2">'+j.machine.split('(')[0].trim()+' · '+j.startTime+' → '+j.stopTime+' · '+fmtMin(j.netMins)+' net'+breakStr+'</div><div class="job-meta2">'+assetMeta+'</div>'+(j.notes?'<div class="job-notes2">'+j.notes+'</div>':'')+'</div><div class="job-right2"><div class="job-rev2">$'+j.totRev.toFixed(2)+'</div><div class="job-pcs2">'+j.totPcs+' pcs</div></div></div></div>';
+        var dmgStr=(j.damages>0)?' · <span style="color:#dc2626;">'+j.damages+' dmg</span>':'';
+        html+='<div class="job-row"><div class="job-top"><div class="job-num2">'+j.jobNum+'</div><div><div class="job-name2">'+j.jobName+'</div><div class="job-meta2">'+j.machine.split('(')[0].trim()+' · '+j.startTime+' → '+j.stopTime+' · '+fmtMin(j.netMins)+' net'+breakStr+dmgStr+'</div><div class="job-meta2">'+assetMeta+'</div>'+(j.notes?'<div class="job-notes2">'+j.notes+'</div>':'')+'</div><div class="job-right2"><div class="job-rev2">$'+j.totRev.toFixed(2)+'</div><div class="job-pcs2">'+j.totPcs+' pcs</div></div></div></div>';
       });
       html+='</div>';
     });
@@ -513,7 +536,7 @@ function renderDetail(op){
 
 // dashboard timeline (no changeover, matches tracker logic)
 function buildTimeline(dayJobs,breaks){
-  var blocks=dayJobs.map(function(j){return {start:j.startMins,end:j.stopMins,label:j.jobNum}}).filter(function(b){return b.start!=null&&b.end!=null&&!isNaN(b.start)&&!isNaN(b.end)&&b.end>b.start}).sort(function(a,b){return a.start-b.start});
+  var blocks=dayJobs.map(function(j){return {start:j.startMins,end:j.stopMins,label:j.jobNum,action:j.action||'prod',desc:j.desc||''}}).filter(function(b){return b.start!=null&&b.end!=null&&!isNaN(b.start)&&!isNaN(b.end)&&b.end>b.start}).sort(function(a,b){return a.start-b.start});
   if(!blocks.length)return '';
   var SHIFT_START=8*60,SHIFT_END=17*60;
   var shiftStart=SHIFT_START,shiftEnd=SHIFT_END;
@@ -523,13 +546,18 @@ function buildTimeline(dayJobs,breaks){
 
   var segs='';var cursor=shiftStart;
   blocks.forEach(function(blk,i){
-    if(blk.start>cursor){var w=((blk.start-cursor)/span*100).toFixed(2);segs+='<div class="tl-seg-wrap" style="width:'+w+'%;"><div style="width:100%;background:#e2e8f0;height:100%;"></div><div class="tl-tooltip">Gap<br>'+fmt12(cursor)+' → '+fmt12(blk.start)+'<br>'+fmtMin(blk.start-cursor)+'</div></div>';cursor=blk.start;}
+    if(blk.start>cursor){var wg=((blk.start-cursor)/span*100).toFixed(2);segs+='<div class="tl-seg-wrap" style="width:'+wg+'%;"><div style="width:100%;background:#e2e8f0;height:100%;"></div><div class="tl-tooltip">Gap<br>'+fmt12(cursor)+' → '+fmt12(blk.start)+'<br>'+fmtMin(blk.start-cursor)+'</div></div>';cursor=blk.start;}
     var w=((blk.end-blk.start)/span*100).toFixed(2);
     var isLast=i===blocks.length-1;
-    segs+='<div class="tl-seg-wrap" style="width:'+w+'%;"><div style="width:100%;background:#2563eb;height:100%;display:flex;align-items:center;justify-content:center;overflow:hidden;'+(!isLast?'border-right:3px solid #0f172a;':'')+'"><span style="font-size:10px;font-weight:700;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:0 3px;">'+blk.label+'</span></div><div class="tl-tooltip">Job '+blk.label+'<br>Started '+fmt12(blk.start)+' → Finished '+fmt12(blk.end)+'<br>'+fmtMin(blk.end-blk.start)+' production</div></div>';
+    var isMisc=blk.action==='misc';
+    var segColor=isMisc?'#0d9488':'#2563eb';
+    var tip=isMisc
+      ? 'Misc production<br>Started '+fmt12(blk.start)+' → Finished '+fmt12(blk.end)+'<br>'+fmtMin(blk.end-blk.start)+(blk.desc?'<br>'+blk.desc:'')
+      : 'Job '+blk.label+'<br>Started '+fmt12(blk.start)+' → Finished '+fmt12(blk.end)+'<br>'+fmtMin(blk.end-blk.start)+' production';
+    segs+='<div class="tl-seg-wrap" style="width:'+w+'%;"><div style="width:100%;background:'+segColor+';height:100%;display:flex;align-items:center;justify-content:center;overflow:hidden;'+(!isLast?'border-right:3px solid #0f172a;':'')+'"><span style="font-size:10px;font-weight:700;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:0 3px;">'+blk.label+'</span></div><div class="tl-tooltip">'+tip+'</div></div>';
     cursor=blk.end;
   });
-  if(cursor<shiftEnd){var w=((shiftEnd-cursor)/span*100).toFixed(2);segs+='<div style="width:'+w+'%;background:#e2e8f0;height:100%;"></div>';}
+  if(cursor<shiftEnd){var wf=((shiftEnd-cursor)/span*100).toFixed(2);segs+='<div style="width:'+wf+'%;background:#e2e8f0;height:100%;"></div>';}
 
   var breakOverlay='';
   breaks.forEach(function(b){

@@ -9,7 +9,7 @@
 :root{
   --navy:#1a2e4a;--navy2:#15263e;--blue:#1e4d8c;--accent:#2563eb;--accent2:#1d4ed8;
   --bg:#eef1f5;--card:#fff;--border:#dde3ec;--text:#0f172a;--muted:#64748b;--light:#f8fafc;
-  --green:#16a34a;--red:#dc2626;--amber:#d97706;
+  --green:#16a34a;--red:#dc2626;--amber:#d97706;--teal:#0d9488;--teal-light:#ccfbf1;
 }
 *{box-sizing:border-box;margin:0;padding:0}
 body{font-family:'Inter',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;font-size:14px}
@@ -80,6 +80,12 @@ textarea{resize:vertical;min-height:50px}
 .rs-label{font-size:10px;text-transform:uppercase;letter-spacing:.8px;color:rgba(255,255,255,.45)}
 .rs-val{font-size:18px;font-weight:700;color:#fff}
 .divider{height:1px;background:var(--border);margin:12px 0}
+.action-toggle{display:flex;gap:8px;margin-bottom:14px}
+.at-btn{flex:1;padding:11px;border:1.5px solid var(--border);border-radius:8px;background:#fff;cursor:pointer;text-align:center;transition:all .12s;user-select:none}
+.at-btn.on-blue{border-color:var(--accent);background:#eff6ff}
+.at-btn.on-teal{border-color:var(--teal);background:var(--teal-light)}
+.at-title{font-size:14px;font-weight:700;color:var(--text)}
+.at-sub{font-size:11px;color:var(--muted);margin-top:2px}
 /* ASSETS */
 .asset-block{background:var(--light);border:1px solid var(--border);border-radius:7px;padding:12px;margin-bottom:8px}
 .asset-block-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
@@ -90,8 +96,8 @@ textarea{resize:vertical;min-height:50px}
 .size-pill{padding:4px 11px;border:1px solid var(--border);border-radius:14px;font-size:12px;font-weight:600;color:var(--muted);cursor:pointer;user-select:none;background:#fff;transition:all .1s}
 .size-pill.on{background:var(--accent);border-color:var(--accent);color:#fff}
 .size-warn{font-size:10px;color:var(--red);display:none;margin-top:3px}
-.btn-add-asset{display:inline-flex;align-items:center;gap:5px;margin-top:2px;padding:6px 12px;border:1.5px dashed var(--border);border-radius:6px;background:transparent;color:var(--muted);font-size:12px;font-weight:600;cursor:pointer;font-family:'Inter',sans-serif}
-.btn-add-asset:hover{border-color:var(--accent);color:var(--accent)}
+.btn-add-asset{width:100%;margin-bottom:10px;padding:8px;border:1.5px solid var(--border);border-radius:6px;background:#fff;color:var(--text);font-size:12px;font-weight:600;cursor:pointer;font-family:'Inter',sans-serif;transition:all .12s}
+.btn-add-asset:hover{border-color:var(--accent);color:var(--accent);background:var(--light)}
 /* JOB TABLE */
 .job-table{width:100%;border-collapse:collapse;font-size:13px}
 .job-table th{font-size:10px;font-weight:600;text-transform:uppercase;letter-spacing:.7px;color:var(--muted);padding:8px 10px;text-align:left;border-bottom:1px solid var(--border);background:var(--light)}
@@ -110,10 +116,10 @@ textarea{resize:vertical;min-height:50px}
 .btn-sm{background:none;border:1px solid var(--border);color:var(--muted);border-radius:5px;padding:5px 10px;font-size:11px;cursor:pointer;font-family:'Inter',sans-serif}
 .btn-sm:hover{border-color:var(--accent);color:var(--accent)}
 .btn-sm.del:hover{border-color:var(--red);color:var(--red)}
-.btn-add{width:100%;border:none;background:var(--accent);color:#fff;border-radius:6px;padding:11px;font-family:'Inter',sans-serif;font-size:13px;font-weight:600;cursor:pointer;transition:background .12s;box-shadow:0 2px 6px rgba(37,99,235,.25)}
-.btn-add:hover{background:var(--accent2)}
-.btn-save{width:100%;background:var(--green);color:#fff;border:none;border-radius:6px;padding:12px;font-family:'Inter',sans-serif;font-size:14px;font-weight:600;cursor:pointer;transition:background .12s;margin-top:2px}
-.btn-save:hover:not(:disabled){background:#15803d}
+.btn-add{width:100%;border:none;background:#16a34a;color:#fff;border-radius:6px;padding:11px;font-family:'Inter',sans-serif;font-size:13px;font-weight:600;cursor:pointer;transition:background .12s;box-shadow:0 2px 6px rgba(22,163,74,.25)}
+.btn-add:hover{background:#15803d}
+.btn-save{width:100%;background:var(--accent);color:#fff;border:none;border-radius:6px;padding:12px;font-family:'Inter',sans-serif;font-size:14px;font-weight:600;cursor:pointer;transition:background .12s;margin-top:2px}
+.btn-save:hover:not(:disabled){background:var(--accent2)}
 .btn-save:disabled{background:var(--muted);cursor:not-allowed}
 .save-note{font-size:11px;color:var(--muted);text-align:center;margin-top:6px}
 /* TIMELINE */
@@ -179,7 +185,7 @@ textarea{resize:vertical;min-height:50px}
     <div class="sum-card highlight"><div class="sum-label">Jobs</div><div class="sum-val" id="wJobs">0</div></div>
     <div class="sum-card highlight"><div class="sum-label">Pieces</div><div class="sum-val" id="wPcs">0</div></div>
     <div class="sum-card highlight"><div class="sum-label">Pcs / Hr</div><div class="sum-val" id="wPcsHr">—</div></div>
-    <div class="sum-card highlight"><div class="sum-label">Revenue</div><div class="sum-val" id="wRev">$0</div></div>
+    <div class="sum-card" style="border:1.5px solid #fed7aa;"><div class="sum-label" style="color:var(--amber);">Damages</div><div class="sum-val" id="wDmg" style="color:var(--amber);">0</div></div>
   </div>
 
   <!-- SCORECARD — TODAY -->
@@ -188,7 +194,7 @@ textarea{resize:vertical;min-height:50px}
     <div class="sum-card highlight"><div class="sum-label">Jobs</div><div class="sum-val" id="sJobs">0</div></div>
     <div class="sum-card highlight"><div class="sum-label">Pieces</div><div class="sum-val" id="sPcs">0</div><div id="sPcsSub" style="font-size:10px;color:rgba(255,255,255,.5);margin-top:3px;"></div></div>
     <div class="sum-card highlight"><div class="sum-label">Pcs / Hr</div><div class="sum-val" id="sPcsHr">—</div></div>
-    <div class="sum-card highlight"><div class="sum-label">Revenue</div><div class="sum-val" id="sRev">$0</div></div>
+    <div class="sum-card" style="border:1.5px solid #fed7aa;"><div class="sum-label" style="color:var(--amber);">Damages</div><div class="sum-val" id="sDmg" style="color:var(--amber);">0</div><div id="sDmgSub" style="font-size:10px;color:var(--muted);margin-top:3px;"></div></div>
   </div>
 
   <!-- TIMELINE -->
@@ -205,7 +211,7 @@ textarea{resize:vertical;min-height:50px}
           <span id="onBreakPillDetail" style="font-size:11px;color:#9a3412;font-weight:600;">—</span>
           <span id="onBreakPillTimer" style="font-size:13px;font-weight:800;color:#ea580c;">0:00</span>
         </div>
-        <button onclick="handleBreakBtn()" id="logBreakBtn" style="background:#f59e0b;color:#fff;border:none;border-radius:6px;padding:5px 12px;font-family:'Inter',sans-serif;font-size:11px;font-weight:700;cursor:pointer;white-space:nowrap;">Log Break</button>
+        <button onclick="handleBreakBtn()" id="logBreakBtn" style="background:#f59e0b;color:#fff;border:none;border-radius:6px;padding:5px 12px;font-family:'Inter',sans-serif;font-size:11px;font-weight:700;cursor:pointer;white-space:nowrap;">⏸ Log Break</button>
       </div>
     </div>
     <div class="tl-body"><div id="tlContent"></div></div>
@@ -215,13 +221,57 @@ textarea{resize:vertical;min-height:50px}
   <div class="section">
     <div class="section-head"><div class="section-dot"></div><div class="section-title">Quick Job Entry</div></div>
     <div class="section-body">
+
+      <!-- ACTION TOGGLE (stays at top) -->
+      <div class="action-toggle">
+        <div class="at-btn on-blue" id="atProd" onclick="setAction('prod')">
+          <div class="at-title">Heat Press Job</div>
+          <div class="at-sub">Job # · placement · qty · price</div>
+        </div>
+        <div class="at-btn" id="atMisc" onclick="setAction('misc')">
+          <div class="at-title">Misc Production</div>
+          <div class="at-sub">Non-pressing productive time</div>
+        </div>
+      </div>
+
+      <!-- JOB NUMBER + NAME -->
       <div class="row c2">
-        <div class="fg"><label>Job Number <span class="req">*</span></label><input type="text" id="fJobNum" placeholder="e.g. 559355" /></div>
+        <div class="fg"><label>Job Number <span class="req" id="jobNumReq">*</span></label><input type="text" id="fJobNum" placeholder="e.g. 559355" /></div>
         <div class="fg"><label>Job Name <span class="req">*</span></label><input type="text" id="fJobName" placeholder="e.g. Nike — Fall Drop" /></div>
       </div>
 
+      <!-- PROD-ONLY: static first asset, additional assets, damages, revenue -->
+      <div id="prodBlock">
+        <!-- STATIC FIRST ASSET -->
+        <div class="row c2">
+          <div class="fg"><label>Unit Qty <span class="req">*</span></label><input type="number" id="fQty" min="0" placeholder="Pcs completed" oninput="calcRevenue()" /></div>
+          <div class="fg"><label>Unit $ <span class="req">*</span></label><input type="number" id="fUnitPrice" min="0" step="0.01" placeholder="0.00" oninput="calcRevenue()" /></div>
+        </div>
+        <div class="row c2" style="align-items:start;">
+          <div class="fg"><label>Sizes Worked On <span class="req">*</span></label><div class="size-toggle-row" id="fSizes"></div><div class="size-warn" id="fSizesWarn">Select at least one size.</div></div>
+          <div class="fg"><label>Placement <span class="req">*</span></label><select id="fPlacement"><option value="">— Select —</option></select></div>
+        </div>
+
+        <!-- ADDITIONAL ASSETS -->
+        <div id="assetsWrap"></div>
+        <button class="btn-add-asset" onclick="addAsset()">+ Add Asset (same job, different placement)</button>
+
+        <!-- DAMAGES (job-level, amber) -->
+        <div style="display:flex;align-items:center;gap:12px;margin-top:12px;padding:9px 14px;border:1.5px solid #fed7aa;border-radius:6px;background:#fffbeb;">
+          <div style="font-size:11px;font-weight:700;color:var(--amber);text-transform:uppercase;letter-spacing:.5px;flex-shrink:0;">⚠ Damages</div>
+          <input type="number" id="fDamages" min="0" value="0" style="width:90px;border:1px solid #fed7aa;border-radius:5px;padding:6px 10px;font-size:14px;background:#fff;font-family:'Inter',sans-serif;" />
+          <div style="font-size:11px;color:var(--muted);">Garments damaged on this job — leave 0 if none.</div>
+        </div>
+
+        <!-- REVENUE (full-width, auto) -->
+        <div class="rev-strip" style="margin-top:10px;">
+          <div class="rs-label">Job Total Revenue</div>
+          <div class="rs-val" id="revDisplay">$0.00</div>
+        </div>
+      </div>
+
       <!-- TIME -->
-      <div class="row c2">
+      <div class="row c2" style="margin-top:10px;">
         <div class="fg">
           <label>Start Time <span class="req">*</span></label>
           <div class="time-picker-wrap">
@@ -264,31 +314,25 @@ textarea{resize:vertical;min-height:50px}
       <input type="hidden" id="fSH"><input type="hidden" id="fSM"><input type="hidden" id="fSAP" value="AM">
       <input type="hidden" id="fEH"><input type="hidden" id="fEM"><input type="hidden" id="fEAP" value="AM">
 
-      <div class="fg" style="margin-bottom:10px;">
-        <label>Notes (optional)</label>
+      <!-- NOTES -->
+      <div class="fg" style="margin-top:10px;margin-bottom:10px;">
+        <label id="notesLabel">Notes (optional)</label>
         <textarea id="fNotes" placeholder="Any notes for this job — issues, special instructions, etc."></textarea>
       </div>
 
-      <div class="divider"></div>
-
-      <!-- ASSETS -->
-      <div class="fg" style="margin-bottom:8px;"><label>Assets (placements) <span class="req">*</span></label></div>
-      <div id="assetsWrap"></div>
-      <button class="btn-add-asset" onclick="addAsset()">+ add asset</button>
-
-      <!-- REVENUE -->
-      <div class="rev-strip" style="margin-top:12px;">
-        <div class="rs-label">Job Total Revenue</div>
-        <div class="rs-val" id="revDisplay">$0.00</div>
-      </div>
-
-      <button class="btn-add" onclick="addJob()">Add Job</button>
+      <button class="btn-add" id="addJobBtn" onclick="addJob()">+ Add Job</button>
     </div>
   </div>
 
   <!-- JOB LOG -->
   <div class="section">
-    <div class="section-head"><div class="section-dot"></div><div class="section-title">Today's Job List</div></div>
+    <div class="section-head" style="justify-content:space-between;">
+      <div style="display:flex;align-items:center;gap:8px;">
+        <div class="section-dot"></div>
+        <div class="section-title">Today's Job List</div>
+      </div>
+      <div><button class="btn-sm" onclick="exportCSV()">Export CSV</button></div>
+    </div>
     <div class="section-body" style="padding:0 0 0 0;">
       <table class="job-table">
         <thead><tr><th>Job #</th><th>Description</th><th>Placements</th><th>Pcs</th><th>Revenue</th><th>Net</th><th>Status</th><th></th></tr></thead>
@@ -338,12 +382,18 @@ function loadConfig(){
       shiftSchedule=d.shiftSchedule||{};
       fillSelect('hOperator',configOperators);
       fillSelect('hMachine',configMachines);
+      refreshFirstPlacement();
       renderTimeline();
     })
     .catch(function(){
       configPlacements=['Left chest','Right chest','Back','Sleeve','Cap front','Neck label','Left sleeve','Right sleeve','Hem'];
+      refreshFirstPlacement();
       renderTimeline();
     });
+}
+function refreshFirstPlacement(){
+  var pSel=document.getElementById('fPlacement');
+  if(pSel){var cur=pSel.value;pSel.innerHTML='<option value="">— Select —</option>'+placementOpts();pSel.value=cur;}
 }
 function fillSelect(id,arr){
   var sel=document.getElementById(id);
@@ -450,28 +500,55 @@ function updateNetLine(){
 }
 
 // ═══ ASSETS ═══
+function placementOpts(){
+  return (configPlacements.length?configPlacements:['Left chest','Right chest','Back','Sleeve','Cap front','Neck label']).map(function(p){return '<option>'+p+'</option>'}).join('');
+}
+function initFirstAsset(){
+  // populate static first-asset placement dropdown + size pills
+  var pSel=document.getElementById('fPlacement');
+  if(pSel&&pSel.options.length<=1)pSel.innerHTML='<option value="">— Select —</option>'+placementOpts();
+  var sz=document.getElementById('fSizes');
+  if(sz&&!sz.hasChildNodes())sz.innerHTML=SIZES.map(function(s){return '<div class="size-pill" onclick="togSize(this)">'+s+'</div>'}).join('');
+}
 function addAsset(){
   assetSeq++;
   var id='as'+assetSeq;
-  var pOpts=(configPlacements.length?configPlacements:['Left chest','Right chest','Back','Sleeve','Cap front','Neck label']).map(function(p){return '<option>'+p+'</option>'}).join('');
   var sPills=SIZES.map(function(s){return '<div class="size-pill" onclick="togSize(this)">'+s+'</div>'}).join('');
   var div=document.createElement('div');
   div.className='asset-block';div.id=id;
   div.innerHTML=
-    '<div class="asset-block-head"><span class="asset-block-title">Asset '+assetSeq+'</span><button class="asset-remove" onclick="removeAsset(\''+id+'\')">Remove</button></div>'+
-    '<div class="row c3">'+
-      '<div class="fg"><label>Placement <span class="req">*</span></label><select class="asPlacement"><option value="">— Select —</option>'+pOpts+'</select></div>'+
-      '<div class="fg"><label>Qty <span class="req">*</span></label><input type="number" class="asQty" min="0" placeholder="0" oninput="calcRevenue()"/></div>'+
-      '<div class="fg"><label>Unit Price ($) <span class="req">*</span></label><input type="number" class="asPrice" min="0" step="0.01" placeholder="0.00" oninput="calcRevenue()"/></div>'+
+    '<div class="asset-block-head"><span class="asset-block-title">Additional Asset</span><button class="asset-remove" onclick="removeAsset(\''+id+'\')">✕</button></div>'+
+    '<div class="row c2">'+
+      '<div class="fg"><label>Unit Qty <span class="req">*</span></label><input type="number" class="asQty" min="0" placeholder="Pcs completed" oninput="calcRevenue()"/></div>'+
+      '<div class="fg"><label>Unit $ <span class="req">*</span></label><input type="number" class="asPrice" min="0" step="0.01" placeholder="0.00" oninput="calcRevenue()"/></div>'+
     '</div>'+
-    '<div class="fg"><label>Sizes Worked On <span class="req">*</span></label><div class="size-toggle-row">'+sPills+'</div><div class="size-warn">Select at least one size.</div></div>';
+    '<div class="row c2" style="align-items:start;">'+
+      '<div class="fg"><label>Sizes Worked On <span class="req">*</span></label><div class="size-toggle-row">'+sPills+'</div><div class="size-warn">Select at least one size.</div></div>'+
+      '<div class="fg"><label>Placement <span class="req">*</span></label><select class="asPlacement"><option value="">— Select —</option>'+placementOpts()+'</select></div>'+
+    '</div>';
   document.getElementById('assetsWrap').appendChild(div);
 }
 function removeAsset(id){var el=document.getElementById(id);if(el)el.remove();calcRevenue();}
 function togSize(el){el.classList.toggle('on');}
-function resetAssets(){document.getElementById('assetsWrap').innerHTML='';assetSeq=0;addAsset();}
+function resetAssets(){
+  document.getElementById('assetsWrap').innerHTML='';assetSeq=0;
+  // reset static first asset
+  var q=document.getElementById('fQty'),u=document.getElementById('fUnitPrice'),p=document.getElementById('fPlacement');
+  if(q){q.value='';q.classList.remove('err');}
+  if(u){u.value='';u.classList.remove('err');}
+  if(p){p.value='';p.classList.remove('err');}
+  document.querySelectorAll('#fSizes .size-pill.on').forEach(function(el){el.classList.remove('on');});
+  var w=document.getElementById('fSizesWarn');if(w)w.style.display='none';
+}
+function getFirstAsset(){
+  var pl=document.getElementById('fPlacement').value;
+  var qty=parseFloat(document.getElementById('fQty').value)||0;
+  var ppu=parseFloat(document.getElementById('fUnitPrice').value)||0;
+  var szs=[].slice.call(document.querySelectorAll('#fSizes .size-pill.on')).map(function(s){return s.textContent});
+  return {isFirst:true,placement:pl,qty:qty,unitPrice:ppu,sizes:szs,rev:qty*ppu};
+}
 function getAssets(){
-  var out=[];
+  var out=[getFirstAsset()];
   document.querySelectorAll('.asset-block').forEach(function(b){
     var pl=b.querySelector('.asPlacement').value;
     var qty=parseFloat(b.querySelector('.asQty').value)||0;
@@ -596,6 +673,39 @@ function v(id){return document.getElementById(id)?document.getElementById(id).va
 function err(id){var el=document.getElementById(id);if(el)el.classList.add('err');}
 function ok(id){var el=document.getElementById(id);if(el)el.classList.remove('err');}
 
+// ═══ ACTION MODE ═══
+var currentAction='prod';
+function setAction(mode){
+  currentAction=mode;
+  document.getElementById('atProd').classList.toggle('on-blue',mode==='prod');
+  document.getElementById('atMisc').classList.toggle('on-teal',mode==='misc');
+  var prodBlock=document.getElementById('prodBlock');
+  var jobNumReq=document.getElementById('jobNumReq');
+  var notesLabel=document.getElementById('notesLabel');
+  var jobNumInput=document.getElementById('fJobNum');
+  var notesInput=document.getElementById('fNotes');
+  if(mode==='misc'){
+    prodBlock.style.display='none';
+    jobNumReq.style.display='none';
+    jobNumInput.placeholder='(optional for misc)';
+    notesLabel.innerHTML='What were you doing? <span class="req">*</span>';
+    notesInput.placeholder='e.g. Cleaning transfer station, restocking adhesive rolls…';
+    document.getElementById('addJobBtn').textContent='Add Misc Entry';
+  }else{
+    prodBlock.style.display='block';
+    jobNumReq.style.display='inline';
+    jobNumInput.placeholder='e.g. 559355';
+    notesLabel.textContent='Notes (optional)';
+    notesInput.placeholder='Any notes for this job — issues, special instructions, etc.';
+    document.getElementById('addJobBtn').textContent='Add Job';
+  }
+}
+
+// ═══ ADD JOB ═══
+function v(id){return document.getElementById(id)?document.getElementById(id).value:'';}
+function err(id){var el=document.getElementById(id);if(el)el.classList.add('err');}
+function ok(id){var el=document.getElementById(id);if(el)el.classList.remove('err');}
+
 function addJob(){
   var op=v('hOperator'),mac=v('hMachine');
   var jn=v('fJobNum').trim(),jname=v('fJobName').trim();
@@ -605,19 +715,48 @@ function addJob(){
 
   if(!op){document.getElementById('hOperator').classList.add('err');valid=false;}else ok('hOperator');
   if(!mac){document.getElementById('hMachine').classList.add('err');valid=false;}else ok('hMachine');
-  jn?ok('fJobNum'):(err('fJobNum'),valid=false);
   jname?ok('fJobName'):(err('fJobName'),valid=false);
   if(!sh||!sm){document.getElementById('startTimeDisplay').style.borderColor='var(--red)';valid=false;}else document.getElementById('startTimeDisplay').style.borderColor='';
   if(!eh||!em){document.getElementById('stopTimeDisplay').style.borderColor='var(--red)';valid=false;}else document.getElementById('stopTimeDisplay').style.borderColor='';
 
+  // ── MISC MODE ──
+  if(currentAction==='misc'){
+    if(!notes){document.getElementById('fNotes').classList.add('err');valid=false;}else document.getElementById('fNotes').classList.remove('err');
+    if(!valid){showAlert('Fill in start, stop, and a description.','bad');return;}
+    var msStart=toMins(sh,sm,sap),msStop=toMins(eh,em,eap);
+    if(msStop<=msStart){showAlert('Stop time must be after start time.','bad');return;}
+    var msGross=msStop-msStart;
+    var msBreak=getJobBreakDeduction(msStart,msStop);
+    var msNet=Math.max(0,msGross-msBreak);
+    jobs.push({
+      id:Date.now(),action:'misc',operator:op,machine:mac,
+      jobNum:jn||'—',jobName:jname,
+      startTime:fmt12(msStart),stopTime:fmt12(msStop),startMins:msStart,stopMins:msStop,
+      grossMins:msGross,breakMins:msBreak,netMins:msNet,notes:notes,
+      assets:[],totQty:0,totRev:0,damages:0,saved:false
+    });
+    saveStaging();renderTable();updateSummary();renderTimeline();resetForm();
+    showAlert('Misc entry added to list.','ok');
+    return;
+  }
+
+  // ── PROD MODE ──
+  jn?ok('fJobNum'):(err('fJobNum'),valid=false);
   var assets=getAssets();
-  if(assets.length===0){showAlert('Add at least one asset.','bad');return;}
   assets.forEach(function(a){
-    var plSel=a.el.querySelector('.asPlacement'),qtyIn=a.el.querySelector('.asQty'),priceIn=a.el.querySelector('.asPrice'),warn=a.el.querySelector('.size-warn');
-    if(!a.placement){plSel.classList.add('err');valid=false;}else plSel.classList.remove('err');
-    if(!a.qty){qtyIn.classList.add('err');valid=false;}else qtyIn.classList.remove('err');
-    if(!priceIn.value){priceIn.classList.add('err');valid=false;}else priceIn.classList.remove('err');
-    if(a.sizes.length===0){warn.style.display='block';valid=false;}else warn.style.display='none';
+    if(a.isFirst){
+      var plSel=document.getElementById('fPlacement'),qtyIn=document.getElementById('fQty'),priceIn=document.getElementById('fUnitPrice'),warn=document.getElementById('fSizesWarn');
+      if(!a.placement){plSel.classList.add('err');valid=false;}else plSel.classList.remove('err');
+      if(!a.qty){qtyIn.classList.add('err');valid=false;}else qtyIn.classList.remove('err');
+      if(!priceIn.value){priceIn.classList.add('err');valid=false;}else priceIn.classList.remove('err');
+      if(a.sizes.length===0){warn.style.display='block';valid=false;}else warn.style.display='none';
+    }else{
+      var plSel2=a.el.querySelector('.asPlacement'),qtyIn2=a.el.querySelector('.asQty'),priceIn2=a.el.querySelector('.asPrice'),warn2=a.el.querySelector('.size-warn');
+      if(!a.placement){plSel2.classList.add('err');valid=false;}else plSel2.classList.remove('err');
+      if(!a.qty){qtyIn2.classList.add('err');valid=false;}else qtyIn2.classList.remove('err');
+      if(!priceIn2.value){priceIn2.classList.add('err');valid=false;}else priceIn2.classList.remove('err');
+      if(a.sizes.length===0){warn2.style.display='block';valid=false;}else warn2.style.display='none';
+    }
   });
   if(!valid){showAlert('Fill in all required fields.','bad');return;}
 
@@ -630,12 +769,13 @@ function addJob(){
   var assetData=assets.map(function(a){return {placement:a.placement,sizes:a.sizes,qty:a.qty,unitPrice:a.unitPrice,assetRevenue:parseFloat(a.rev.toFixed(2))};});
   var totQty=assets.reduce(function(s,a){return s+a.qty},0);
   var totRev=assets.reduce(function(s,a){return s+a.rev},0);
+  var damages=parseInt(v('fDamages'))||0;
 
   jobs.push({
-    id:Date.now(),operator:op,machine:mac,jobNum:jn,jobName:jname,
+    id:Date.now(),action:'prod',operator:op,machine:mac,jobNum:jn,jobName:jname,
     startTime:fmt12(startMins),stopTime:fmt12(stopMins),startMins:startMins,stopMins:stopMins,
     grossMins:gross,breakMins:breakDeduct,netMins:netMins,notes:notes,
-    assets:assetData,totQty:totQty,totRev:parseFloat(totRev.toFixed(2)),saved:false
+    assets:assetData,totQty:totQty,totRev:parseFloat(totRev.toFixed(2)),damages:damages,saved:false
   });
   saveStaging();
   renderTable();updateSummary();renderTimeline();resetForm();
@@ -644,8 +784,10 @@ function addJob(){
 
 function resetForm(){
   ['fJobNum','fJobName','fNotes'].forEach(function(id){var el=document.getElementById(id);if(el){el.value='';el.classList.remove('err');}});
+  var dmg=document.getElementById('fDamages');if(dmg)dmg.value='0';
   resetTimePickers();resetAssets();
   document.getElementById('revDisplay').textContent='$0.00';
+  setAction('prod');
 }
 
 // ═══ STAGING PERSISTENCE ═══
@@ -657,12 +799,25 @@ function renderTable(){
   var tb=document.getElementById('jobTableBody');
   if(jobs.length===0){tb.innerHTML='<tr><td colspan="8" style="text-align:center;color:var(--muted);padding:18px;">No jobs added yet.</td></tr>';return;}
   tb.innerHTML=jobs.map(function(j){
-    var tags=j.assets.map(function(a){return '<span class="tag">'+a.placement+'</span>'}).join('');
     var status=j.saved?'<span class="status-saved"><span class="sdot-g"></span>Saved</span>':'<span class="status-unsaved"><span class="sdot-a"></span>Unsaved</span>';
     var actions=j.saved?'':'<button class="btn-sm" onclick="editJob('+j.id+')">Edit</button> <button class="btn-sm del" onclick="delJob('+j.id+')">✕</button>';
+    if(j.action==='misc'){
+      return '<tr>'+
+        '<td><span class="tag" style="background:var(--teal-light);color:var(--teal);">MISC</span></td>'+
+        '<td><span class="job-name">'+j.jobName+'</span><div class="job-meta">'+j.machine.split('(')[0].trim()+' · '+j.startTime+' → '+j.stopTime+'</div><div class="job-meta" style="font-style:italic;">'+j.notes+'</div></td>'+
+        '<td><span style="font-size:11px;color:var(--muted);">—</span></td>'+
+        '<td>—</td>'+
+        '<td><span style="color:var(--muted);">—</span></td>'+
+        '<td>'+fmtMin(j.netMins)+'</td>'+
+        '<td>'+status+'</td>'+
+        '<td style="white-space:nowrap;">'+actions+'</td>'+
+      '</tr>';
+    }
+    var tags=j.assets.map(function(a){return '<span class="tag">'+a.placement+'</span>'}).join('');
+    var dmgBadge=(j.damages&&j.damages>0)?' <span class="tag" style="background:#fef2f2;color:var(--red);">'+j.damages+' dmg</span>':'';
     return '<tr>'+
       '<td><span class="job-num">'+j.jobNum+'</span></td>'+
-      '<td><span class="job-name">'+j.jobName+'</span><div class="job-meta">'+j.machine.split('(')[0].trim()+' · '+j.startTime+' → '+j.stopTime+'</div></td>'+
+      '<td><span class="job-name">'+j.jobName+'</span>'+dmgBadge+'<div class="job-meta">'+j.machine.split('(')[0].trim()+' · '+j.startTime+' → '+j.stopTime+'</div></td>'+
       '<td>'+tags+'</td>'+
       '<td>'+j.totQty+'</td>'+
       '<td><span class="rev-val">$'+j.totRev.toFixed(2)+'</span></td>'+
@@ -698,16 +853,26 @@ function editJob(id){
       });
     });
   });
-  // restore assets
+  // restore assets — first into static fields, rest into additional blocks
   document.getElementById('assetsWrap').innerHTML='';assetSeq=0;
-  j.assets.forEach(function(a){
-    addAsset();
-    var block=document.getElementById('as'+assetSeq);
-    block.querySelector('.asPlacement').value=a.placement;
-    block.querySelector('.asQty').value=a.qty;
-    block.querySelector('.asPrice').value=a.unitPrice;
-    block.querySelectorAll('.size-pill').forEach(function(p){if(a.sizes.indexOf(p.textContent)>-1)p.classList.add('on');});
+  resetAssets();
+  (j.assets||[]).forEach(function(a,i){
+    if(i===0){
+      document.getElementById('fQty').value=a.qty;
+      document.getElementById('fUnitPrice').value=a.unitPrice;
+      document.getElementById('fPlacement').value=a.placement;
+      document.querySelectorAll('#fSizes .size-pill').forEach(function(p){if(a.sizes.indexOf(p.textContent)>-1)p.classList.add('on');});
+    }else{
+      addAsset();
+      var block=document.getElementById('as'+assetSeq);
+      block.querySelector('.asPlacement').value=a.placement;
+      block.querySelector('.asQty').value=a.qty;
+      block.querySelector('.asPrice').value=a.unitPrice;
+      block.querySelectorAll('.size-pill').forEach(function(p){if(a.sizes.indexOf(p.textContent)>-1)p.classList.add('on');});
+    }
   });
+  var dmg=document.getElementById('fDamages');if(dmg)dmg.value=j.damages||0;
+  setAction(j.action==='misc'?'misc':'prod');
   calcRevenue();updateNetLine();renderTable();updateSummary();renderTimeline();
   window.scrollTo({top:0,behavior:'smooth'});
 }
@@ -752,18 +917,19 @@ window.addEventListener('beforeunload',function(){
 function getWeekStart(){var d=new Date();var day=d.getDay();var diff=day===0?6:day-1;d.setDate(d.getDate()-diff);d.setHours(0,0,0,0);return d;}
 function updateSummary(){
   var op=v('hOperator');
-  // Today = staged jobs for this operator (saved + unsaved) — same-day session
-  var todayJobs=jobs.filter(function(j){return !op||j.operator===op;});
-  var tJobs=todayJobs.length;
-  var tPcs=todayJobs.reduce(function(s,j){return s+j.totQty},0);
-  var tRev=todayJobs.reduce(function(s,j){return s+j.totRev},0);
-  var tNet=todayJobs.reduce(function(s,j){return s+j.netMins},0);
+  var mine=jobs.filter(function(j){return !op||j.operator===op;});
+  var prodOnly=mine.filter(function(j){return (j.action||'prod')!=='misc';});
+  var tJobs=prodOnly.length;
+  var tPcs=prodOnly.reduce(function(s,j){return s+j.totQty},0);
+  var tDmg=prodOnly.reduce(function(s,j){return s+(j.damages||0)},0);
+  var tNet=prodOnly.reduce(function(s,j){return s+j.netMins},0); // pcs/hr from prod net only
   var tPhr=tNet>0?(tPcs/(tNet/60)).toFixed(1):'—';
-  setTxt('sJobs',tJobs);setTxt('sPcs',tPcs);setTxt('sPcsHr',tPhr);setTxt('sRev','$'+tRev.toFixed(2));
+  setTxt('sJobs',tJobs);setTxt('sPcs',tPcs);setTxt('sPcsHr',tPhr);setTxt('sDmg',tDmg);
   var sub=document.getElementById('sPcsSub');
   if(sub){var pct=Math.round(tPcs/DAILY_TARGET*100);sub.textContent=tPcs+' / '+DAILY_TARGET+' target ('+pct+'%)';}
-  // Week (this session only — persistent week data lives in the sheet/dashboard)
-  setTxt('wJobs',tJobs);setTxt('wPcs',tPcs);setTxt('wPcsHr',tPhr);setTxt('wRev','$'+tRev.toFixed(2));
+  var dsub=document.getElementById('sDmgSub');
+  if(dsub){dsub.textContent=tPcs>0?(tDmg/tPcs*100).toFixed(1)+'% of pcs':'';}
+  setTxt('wJobs',tJobs);setTxt('wPcs',tPcs);setTxt('wPcsHr',tPhr);setTxt('wDmg',tDmg);
 }
 function setTxt(id,val){var el=document.getElementById(id);if(el)el.textContent=val;}
 
@@ -782,7 +948,9 @@ function renderTimeline(){
   var blocks=prodJobs.map(function(j){
     return {start:(j.startMins!=null&&j.startMins!=='')?parseInt(j.startMins):parseTimeStr(j.startTime),
             end:(j.stopMins!=null&&j.stopMins!=='')?parseInt(j.stopMins):parseTimeStr(j.stopTime),
-            label:j.jobNum};
+            label:j.action==='misc'?'MISC':j.jobNum,
+            action:j.action||'prod',
+            desc:j.notes||''};
   }).filter(function(b){return b.start!=null&&b.end!=null&&!isNaN(b.start)&&!isNaN(b.end)&&b.end>b.start;})
     .sort(function(a,b){return a.start-b.start;});
 
@@ -795,12 +963,17 @@ function renderTimeline(){
   if(span<=0){el.innerHTML='<div class="tl-empty">Shift window not set.</div>';return;}
   var wpct=function(m){return (m/span*100).toFixed(3);};
 
-  // bottom layer: jobs + gaps (no changeover in heat press)
+  // bottom layer: jobs + misc + gaps (no changeover in heat press)
   var segs='';var cursor=axisStart;
   blocks.forEach(function(blk,i){
     if(blk.start>cursor){segs+='<div class="tl-seg gap-seg" style="width:'+wpct(blk.start-cursor)+'%;"><div class="tl-tooltip">Gap<br>'+fmt12(cursor)+' → '+fmt12(blk.start)+'<br>'+fmtMin(blk.start-cursor)+'</div></div>';cursor=blk.start;}
     var isLast=i===blocks.length-1;
-    segs+='<div class="tl-seg" style="width:'+wpct(blk.end-blk.start)+'%;background:#2563eb;'+(!isLast?'border-right:3px solid #0f172a;':'')+'"><span>'+blk.label+'</span><div class="tl-tooltip">Job '+blk.label+'<br>Started '+fmt12(blk.start)+' → Finished '+fmt12(blk.end)+'<br>'+fmtMin(blk.end-blk.start)+' production</div></div>';
+    var isMisc=blk.action==='misc';
+    var segColor=isMisc?'#0d9488':'#2563eb';
+    var tip=isMisc
+      ? 'Misc production<br>Started '+fmt12(blk.start)+' → Finished '+fmt12(blk.end)+'<br>'+fmtMin(blk.end-blk.start)+(blk.desc?'<br>'+blk.desc:'')
+      : 'Job '+blk.label+'<br>Started '+fmt12(blk.start)+' → Finished '+fmt12(blk.end)+'<br>'+fmtMin(blk.end-blk.start)+' production';
+    segs+='<div class="tl-seg" style="width:'+wpct(blk.end-blk.start)+'%;background:'+segColor+';'+(!isLast?'border-right:3px solid #0f172a;':'')+'"><span>'+blk.label+'</span><div class="tl-tooltip">'+tip+'</div></div>';
     cursor=blk.end;
   });
   if(clampedNow>cursor){segs+='<div class="tl-seg gap-seg" style="width:'+wpct(clampedNow-cursor)+'%;"><div class="tl-tooltip">Gap<br>'+fmt12(cursor)+' → '+fmt12(clampedNow)+'<br>'+fmtMin(clampedNow-cursor)+'</div></div>';cursor=clampedNow;}
@@ -826,7 +999,7 @@ function renderTimeline(){
   var axisLabels='';
   for(var m=axisStart;m<=axisEnd;m+=step){axisLabels+='<span>'+fmt12(m)+'</span>';}
 
-  var legend=blocks.map(function(b){return '<div class="tl-leg"><div class="tl-leg-dot" style="background:#2563eb;"></div>'+b.label+' - '+fmtMin(b.end-b.start)+'</div>';}).join('');
+  var legend=blocks.map(function(b){var c=b.action==='misc'?'#0d9488':'#2563eb';return '<div class="tl-leg"><div class="tl-leg-dot" style="background:'+c+';"></div>'+b.label+' - '+fmtMin(b.end-b.start)+'</div>';}).join('');
   legend+='<div class="tl-leg"><div class="tl-leg-dot" style="background:#e2e8f0;border:1px solid #cbd5e1;"></div>Gap</div>';
   if(breakLog.length||activeBrk)legend+='<div class="tl-leg"><div class="tl-leg-dot" style="background:#f59e0b;"></div>Break</div>';
 
@@ -848,6 +1021,32 @@ function renderTimeline(){
     '<div class="tl-pills">'+pills+'</div>';
 }
 
+// ═══ EXPORT CSV ═══
+function exportCSV(){
+  if(!jobs.length){showAlert('No jobs to export.','bad');return;}
+  var hdrs=['Date','Operator','Machine','Action','Job Number','Job Name','Start Time','Stop Time',
+    'Gross (min)','Break (min)','Net (min)','Placement','Sizes','Qty','Unit Price','Asset Revenue','Job Total Revenue','Damages','Notes'];
+  var today=new Date().toISOString().slice(0,10);
+  var lines=[];
+  jobs.forEach(function(j){
+    if(j.action==='misc'){
+      lines.push([today,j.operator,j.machine,'misc',j.jobNum,j.jobName,j.startTime,j.stopTime,
+        j.grossMins,j.breakMins,j.netMins,'','','','','','',0,j.notes]);
+    }else{
+      j.assets.forEach(function(a,idx){
+        lines.push([today,j.operator,j.machine,'prod',j.jobNum,j.jobName,j.startTime,j.stopTime,
+          j.grossMins,j.breakMins,j.netMins,a.placement,a.sizes.join(' '),a.qty,a.unitPrice,a.assetRevenue,
+          idx===0?j.totRev:'',idx===0?(j.damages||0):'',idx===0?j.notes:'']);
+      });
+    }
+  });
+  var csv=[hdrs.join(',')].concat(lines.map(function(r){return r.map(function(v){return '"'+String(v).replace(/"/g,'""')+'"';}).join(',');})).join('\n');
+  var a=document.createElement('a');
+  a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));
+  a.download='hp_tracker_'+today+'.csv';
+  a.click();
+}
+
 // ═══ MISC ═══
 function showAlert(msg,type){
   var el=document.getElementById('alertBox');
@@ -861,7 +1060,7 @@ function showAlert(msg,type){
 initTimePickers();
 loadStaging();
 loadConfig();
-addAsset();
+initFirstAsset();
 renderTable();
 updateSummary();
 updateBreakBtn();
